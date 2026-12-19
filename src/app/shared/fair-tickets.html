@@ -11,6 +11,7 @@
     }
   </div>
   @if (university) {
+    <form class="card" (ngSubmit)="checkIn()"><h3>Event check-in</h3><label>Scan result / ticket payload<input name="payload" [(ngModel)]="payload" required placeholder="Paste event-specific ticket payload"></label><button class="primary">Validate entry</button></form>
     <div class="filters">
       <label class="ticket-search"
         >{{ 'Search registered students' | t
@@ -50,13 +51,13 @@
           <h4>{{ s.candidate(r.candidateId).name }}</h4>
           <p>{{ 'Registration ID' | t }}: {{ r.id }}</p>
           <p>{{ 'Student ID' | t }}: {{ r.studentId }}</p>
-          <small>{{ 'Registration ticket · no attendance status' | t }}</small>
+          <strong>{{ r.checkedInAt ? 'Used · entry recorded' : 'Valid · one entry only' }}</strong>
         </div>
         <div class="ticket-code">
-          <img [src]="qr(r)" alt="Registration ticket QR code" width="200" height="200" />
+          @if(!r.checkedInAt){<img [src]="qr(r)" alt="Registration ticket QR code" width="200" height="200" /><details><summary>Demo scan payload</summary><input readonly [value]="code(r)" aria-label="Ticket payload"></details>} @else {<h3>✓ Checked in</h3>}
         </div>
         <div class="actions ticket-actions">
-          <button class="secondary" (click)="download(r)">{{ 'Download PNG' | t }}</button><button
+          <button class="secondary" [disabled]="!!r.checkedInAt" (click)="download(r)">{{ 'Download PNG' | t }}</button><button
             class="quiet"
             (click)="printOne(r)"
           >

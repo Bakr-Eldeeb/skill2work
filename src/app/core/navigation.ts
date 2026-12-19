@@ -13,22 +13,26 @@ export const NAV: Record<Role, NavigationItem[]> = {
     item('jobs', 'Find jobs', '⌕'),
     item('skills', 'Skill Passport', '◇'),
     item('applications', 'Applications', '▧'),
+    item('messages', 'Messages', '✉'),
     item('fairs', 'Career fairs', '⌂'),
+    item('verification','University verification','✓'),
   ],
   company: [
     item('dashboard', 'Dashboard', '◫'),
     item('jobs', 'Jobs', '▤'),
     item('talent', 'Find candidates', '⌕'),
     item('applicants', 'Applicants & hiring', '▧'),
+    item('messages', 'Messages', '✉'),
     item('fairs', 'Career fairs', '⌂'),
   ],
   university: [
     item('dashboard', 'Dashboard', '◫'),
     item('fairs', 'Manage fairs', '⌂'),
     item('analytics', 'Analytics', '▥'),
+    item('verification','Student verification','✓'),
     item('profile', 'University profile', '○'),
   ],
-  admin: [item('companies', 'Company approvals', '▤'), item('universities', 'Universities', '⌂')],
+  admin: [item('companies', 'Company approvals', '▤'), item('universities', 'Universities', '⌂'), item('trust','Trust & security','◇')],
 };
 export const SECONDARY_NAV: Record<Role, NavigationItem[]> = {
   candidate: [

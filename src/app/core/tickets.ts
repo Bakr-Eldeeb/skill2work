@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 import { FairRegistration } from './models';
 export function ticketPayload(r: FairRegistration) {
-  return 'skill2work:fair-ticket:' + r.ticketToken;
+  return 'skill2work:fair-ticket:' + r.fairId + ':' + r.ticketToken;
 }
 export function ticketSvg(r: FairRegistration) {
   const qr = QRCode.create(ticketPayload(r), { errorCorrectionLevel: 'M' });

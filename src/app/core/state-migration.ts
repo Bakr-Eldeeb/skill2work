@@ -1,3 +1,4 @@
+import { addBakrDemo } from './bakr-demo';
 import { DemoState } from './models';
 /** Version 2: additive profile fields and ticket tokens; employer weights are discarded. */
 export function migrateState(input: unknown): DemoState {
@@ -10,6 +11,7 @@ export function migrateState(input: unknown): DemoState {
   d.registrations ??= [];
   d.fairs ??= [];
   d.notifications ??= [];
+  if (!Array.isArray(d.messages)) d.messages = [];
   d.results ??= [];
   d.trackWeights ??= {};
   for (const collection of [
@@ -124,6 +126,10 @@ export function migrateState(input: unknown): DemoState {
     if (!r.ticketToken || tokens.has(r.ticketToken)) r.ticketToken = crypto.randomUUID();
     tokens.add(r.ticketToken);
   }
+  d.attempts ??= [];
+  d.audit ??= [];
+  d.registrations = d.registrations.filter(r => d.candidates.find(c => c.id === r.candidateId)?.affiliation?.status === "Verified");
+  addBakrDemo(d);
   d.version = 2;
   return d;
 }

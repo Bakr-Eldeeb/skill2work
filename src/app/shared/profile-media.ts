@@ -15,6 +15,7 @@ import { TranslatePipe } from '../core/preferences';
   imports: [TranslatePipe],
   styles: [
     `
+      .profile-media.demo-banner img { height: auto; aspect-ratio: 4 / 1; object-fit: contain; background: #292727; }
       :host(.passport-portrait) {
         display: block;
         flex: none;
@@ -36,7 +37,7 @@ import { TranslatePipe } from '../core/preferences';
       }
     `,
   ],
-  template: `<div class="profile-media" [class.is-cover]="kind === 'cover'">
+  template: `<div class="profile-media" [class.is-cover]="kind === 'cover'" [class.demo-banner]="value === 'assets/demo-profile/bakr-cover.webp'">
     @if (source) {
       <img [src]="source" [alt]="alt" (error)="source = ''" />
     } @else {

@@ -7,7 +7,7 @@
         >{{ 'Date and time' | t
         }}<input type="datetime-local" formControlName="date" required /></label
       ><label>{{ 'Location' | t }}<input formControlName="location" required /></label
-      ><label class="full"
+      ><label>Capacity<input type="number" min="1" max="100000" formControlName="capacity" required></label><label class="full"
         >{{ 'Description' | t
         }}<textarea formControlName="description" rows="6" required></textarea>
       </label>
@@ -74,15 +74,15 @@
           @if (registered(f.id)) {
             <div class="success">✓ {{ 'Registered' | t }}</div>
           } @else {
-            <form (ngSubmit)="register(f.id)">
+            @if(s.candidate().affiliation?.status !== "Verified"){<p>University approval required before registration.</p><a class="primary" routerLink="/candidate/verification">Request verification</a>} @else {<form (ngSubmit)="register(f.id)">
               <label
                 >{{ 'Student ID' | t
                 }}<input name="studentId" [(ngModel)]="studentIds[f.id]" required /></label
               ><span class="form-help">{{
-                'Student IDs are self-reported and unverified.' | t
+                'Use the student ID approved by your university.' | t
               }}</span
               ><button class="primary">{{ 'Register' | t }}</button>
-            </form>
+            </form>}
           }
         </section>
       }
@@ -194,7 +194,7 @@
   </s2w-header>
   @if (role === 'candidate') {
     <p class="notice">
-      {{ 'University selection is self-reported, not enrollment-verified.' | t }}
+      {{ 'University verification is required to receive an event ticket.' | t }}
     </p>
   }
   <div class="grid spaced">

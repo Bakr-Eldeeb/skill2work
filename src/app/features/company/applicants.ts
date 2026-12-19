@@ -18,6 +18,12 @@ export class Applicants {
   pipeline = !!this.route.snapshot.data['pipeline'];
   jobFilter = this.route.snapshot.queryParamMap.get('job') ?? '';
   statusFilter = '';
+  criteria = ["Technical interview","Communication","Teamwork","Problem solving","Adaptability","Professionalism","Time management"];
+  ratings:Record<string,Record<string,number>>={};
+  notes:Record<string,string>={};
+  setScore(id:string,criterion:string,v:number){(this.ratings[id]??={})[criterion]=Number(v);}
+  saveReview(id:string){try{this.s.saveHumanReview(id,this.ratings[id]??{},this.notes[id]??"");this.errors[id]="";}catch(e){this.errors[id]=(e as Error).message;}}
+  saveStatus(id:string,status:Status){try{this.s.updateStatus(id,status);this.errors[id]="";}catch(e){this.errors[id]=(e as Error).message;}}
   dates: Record<string, string> = {};
   statuses: Record<string, Status> = {};
   errors: Record<string, string> = {};

@@ -8,6 +8,7 @@ import { DemoRepository } from '../../core/store';
 import { safeUrl, validateLinks, validEmail } from '../../core/profile-tools';
 import { TranslatePipe } from '../../core/preferences';
 import { PageHeader, EmptyState, ScoreCard } from '../../shared/ui';
+import { ProjectArchive } from './project-archive';
 import { ProfileMedia } from '../../shared/profile-media';
 @Component({
   selector: 's2w-profile',
@@ -20,6 +21,7 @@ import { ProfileMedia } from '../../shared/profile-media';
     EmptyState,
     ScoreCard,
     ProfileMedia,
+    ProjectArchive,
   ],
   templateUrl: './profile.html',
   styleUrl: './profile.css',
@@ -78,13 +80,14 @@ export class CandidateProfile {
       if (
         !c.name.trim() ||
         !c.location.trim() ||
-        !this.s.state().universities.some((u) => u.id === c.universityId)
+        (!!c.universityId && !this.s.state().universities.some((u) => u.id === c.universityId))
       )
         throw Error('Complete all required fields.');
       if (!validEmail(c.contactEmail ?? '') || (c.phone && !/^[+\d ()-]{6,24}$/.test(c.phone)))
         throw Error('Enter a valid contact email and phone.');
       validateLinks([
         c.github,
+        c.linkedin,
         c.website,
         ...(c.portfolio ?? []).flatMap((p) => [p.github, p.website, p.caseStudy, p.video]),
       ]);

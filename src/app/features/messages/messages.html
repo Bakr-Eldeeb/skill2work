@@ -1,0 +1,27 @@
+<s2w-header title="Messages" subtitle="Recruitment conversations" />
+<div class="notice">{{ 'Demo messaging: messages stay in this browser. Do not send private information.' | t }}</div>
+<div class="inbox card" [class.has-thread]="active()">
+  <aside class="threads">
+    <div class="thread-head"><h2>{{ 'Inbox' | t }}</h2><label>{{ 'Search' | t }}<input [ngModel]="search()" (ngModelChange)="search.set($event)" /></label></div>
+    @for (t of threads();track t.candidateId+':'+t.companyId) {
+      <button type="button" class="thread" [class.selected]="active()?.candidateId===t.candidateId && active()?.companyId===t.companyId" (click)="select(t)">
+        <span class="avatar">{{ t.name.slice(0,1) }}</span><span class="thread-copy"><strong>{{t.name}}</strong><small>{{t.last}}</small><small>{{t.date|date:'short'}}</small></span>
+        @if(t.unread){<span class="count">{{t.unread}}</span>}
+      </button>
+    } @empty {<p class="muted empty">{{ 'No messages yet.' | t }}</p>}
+    @if(!companySide()){<label class="empty">{{'New conversation'|t}}<select [ngModel]="''" (ngModelChange)="openCompany($event)"><option value="">{{'Choose company'|t}}</option>@for(c of availableCompanies();track c.id){<option [value]="c.id">{{c.name}}</option>}</select></label>}
+    @if(companySide()){<a class="text-link empty" routerLink="/company/talent">{{ 'Find candidates' | t }} →</a>}
+  </aside>
+  <section class="conversation">
+    @if(active();as a){
+      <header class="conversation-head"><div class="actions"><span class="avatar">{{a.name.slice(0,1)}}</span><div><h2>{{a.name}}</h2><small>{{ 'Recruitment conversation' | t }}</small></div></div><a class="text-link" [routerLink]="companySide()?['/company/candidates',a.candidateId]:['/candidate/companies',a.companyId]">{{ 'View profile' | t }} →</a></header>
+      <div class="history" role="log" aria-live="polite">
+        @for(m of history();track m.id){<article class="message" [class.mine]="m.sender===s.user()?.role"><p dir="auto">{{m.text}}</p><small>{{m.date|date:'short'}} @if(m.sender===s.user()?.role){ · {{ (m.readAt?'Read':'Sent') | t }}}</small></article>}
+        @empty {<div class="conversation-empty"><h3>{{ 'Start a conversation' | t }}</h3><p>{{ 'Introduce yourself and discuss an opportunity.' | t }}</p></div>}
+      </div>
+      @if(allowed()){<form class="compose" (ngSubmit)="send()"><label class="sr-message" for="message">{{ 'Write a message' | t }}</label><textarea id="message" name="message" [(ngModel)]="draft" rows="2" maxlength="2000" [placeholder]="'Write a message'|t"></textarea><button class="primary" [disabled]="!draft.trim()" type="submit">{{ 'Send' | t }} →</button></form>}
+      @else {<p class="notice">{{ 'This conversation is unavailable.' | t }}</p>}
+      @if(error){<p class="error" role="alert">{{error|t}}</p>}
+    } @else {<div class="conversation-empty"><h2>{{ 'Select a conversation' | t }}</h2><p>{{ (companySide()?'Start from a candidate profile or Talent Search.':'Choose an approved company to start a conversation.')|t }}</p></div>}
+  </section>
+</div>

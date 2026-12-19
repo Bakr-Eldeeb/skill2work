@@ -70,12 +70,12 @@
       <article class="card">
         <div class="row">
           <div>
-            <span class="badge mint">{{ 'Practice result' | t }}</span>
+            <span class="badge">{{ r.review === 'Pending' ? 'Pending human review' : r.review === 'Invalidated' ? 'Invalidated' : r.score >= 60 ? 'Verified · demo' : 'Not Verified' }}</span>
             <p class="small">{{ 'Practice result — not AI grading or certification.' | t }}</p>
             <h3 class="spaced">{{ r.skill }}</h3>
             <p class="muted">{{ r.date | date: 'medium' }}</p>
           </div>
-          <s2w-score [value]="r.score" label="Assessed" />
+          <s2w-score [value]="r.score" [label]="r.review === 'Pending' ? 'Provisional' : 'Assessment score'" />
         </div>
         <div class="grid spaced">
           <section>
@@ -87,6 +87,8 @@
             <p class="muted">{{ r.weaknesses | t }}</p>
           </section>
         </div>
+        @if(r.topics){<div class="grid spaced">@for(topic of r.topics;track topic.topic){<section><strong>{{topic.topic}}</strong><p>{{topic.score}}% · demo rubric</p><div class="progress"><i [style.width.%]="topic.score"></i></div></section>}</div>}
+        @if(r.reviewNote){<p>Human review: {{r.reviewNote}}</p>}
         <details>
           <summary>{{ 'Question explanations' | t }}</summary>
           @for (explanation of r.explanations; track $index) {
@@ -134,7 +136,7 @@
     <summary>{{ 'About verification' | t }}</summary>
     <p>
       {{
-        'A stamp records a completed assessment and its score, including low scores. Employers apply their own minimums. A stamp does not confer accreditation.'
+        'A verified stamp requires a score of at least 60 and cleared integrity review. Lower scores remain visible as Not Verified. Employers set independent skill minima. This is not accreditation.'
           | t
       }}
     </p>

@@ -26,7 +26,9 @@ export class Assessments implements OnDestroy {
   route = inject(ActivatedRoute);
   router = inject(Router);
   target = this.route.snapshot.queryParamMap.get('skill') ?? '';
-  difficulty = 'Easy';
+  difficulty = 'Standard';
+  consent = false;
+  simulateFlag = false;
   fullMode: 'new' | 'all' = 'new';
   error = '';
   answer = '';
@@ -44,12 +46,7 @@ export class Assessments implements OnDestroy {
     return a?.questions[a.index];
   }
   get selectedSkills() {
-    if (this.target) return this.c.skills.filter((skill) => skill.name === this.target);
-    return this.fullMode === 'all'
-      ? this.c.skills.filter(
-          (skill) => skill.score !== undefined && Date.now() >= nextAssessmentTime(skill),
-        )
-      : this.c.skills.filter((skill) => skill.score === undefined);
+    return this.c.skills.filter(skill=>skill.name===this.target);
   }
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
@@ -79,21 +76,12 @@ export class Assessments implements OnDestroy {
   start() {
     this.error = '';
     const skills = this.selectedSkills;
-    if (!skills.length) {
-      this.error =
-        this.fullMode === 'all'
-          ? 'No skills are eligible for reassessment yet.'
-          : this.c.skills.length
-            ? 'Every skill has already been assessed. Select a skill or choose full reassessment.'
-            : 'Add a claimed skill before starting an assessment.';
-      return;
-    }
-    const cooling = skills.find((s) => nextAssessmentTime(s) > Date.now());
-    if (cooling) {
-      this.error = 'Reassessment is available 24 hours after the latest result: ' + cooling.name;
-      return;
-    }
+    if(!skills.length || !this.consent){this.error='Choose one skill and acknowledge the assessment rules.';return;}
+    let id:string;
+    try{id=this.s.startAttempt(skills[0].name);}catch(e){this.error=(e as Error).message;return;}
     const a: AssessmentAttempt = {
+      id,
+      flagged: this.simulateFlag,
       candidateId: this.c.id,
       difficulty: this.difficulty,
       questions: questions(
@@ -178,7 +166,8 @@ export class Assessments implements OnDestroy {
   }
   canLeave() {
     if (!this.attempt()) return true;
-    if (confirm('Cancel this demo assessment? Your current attempt will be discarded.')) {
+    if (confirm('End assessment? This counts as an attempt.')) {
+      this.s.abandonAttempt(this.attempt()?.id);
       this.attempt.set(null);
       sessionStorage.removeItem('s2w.attempt');
       return true;

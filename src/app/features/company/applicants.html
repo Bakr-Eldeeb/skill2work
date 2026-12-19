@@ -38,7 +38,7 @@
           class="text-link"
           [routerLink]="['/company/candidates', a.candidateId]"
           >{{ 'View candidate' | t }} ↗</a
-        >
+        ><a class="text-link" routerLink="/company/messages" [queryParams]="{candidate:a.candidateId}">{{ 'Message candidate' | t }}</a>
       </div>
       @if (a.letter) {
         <details>
@@ -60,7 +60,7 @@
             </select></label
           ><button
             class="secondary spaced"
-            (click)="s.updateStatus(a.id, statuses[a.id] ?? a.status)"
+            (click)="saveStatus(a.id, statuses[a.id] ?? a.status)"
           >
             {{ 'Save status' | t }}
           </button>
@@ -83,6 +83,12 @@
           }
         </section>
       </div>
+      @if(a.status==='Interview' || a.humanReview){
+      <section class="card spaced"><h3>Human interview scorecard</h3><p class="muted">Technical evidence informs screening. A recruiter evaluates the person; no automated hiring decision.</p>
+      @if(a.humanReview){<p class="success">Reviewed by {{a.humanReview.reviewer}} · {{a.humanReview.date | date:'mediumDate'}}</p><p>{{a.humanReview.notes}}</p>}
+      @if(a.status==='Interview'){<div class="fields">@for(criterion of criteria;track criterion){<label>{{criterion}}<select [ngModel]="ratings[a.id]?.[criterion] ?? ''" (ngModelChange)="setScore(a.id,criterion,$event)"><option value="">Choose rating</option><option [ngValue]="0">Not observed</option>@for(n of [1,2,3,4,5];track n){<option [ngValue]="n">{{n}} / 5</option>}</select></label>}</div><label>Interview notes (private to company)<textarea [(ngModel)]="notes[a.id]"></textarea></label><button class="primary" (click)="saveReview(a.id)">Save human review</button>}
+      </section>}
+      @if(a.offerResponse){<p>Offer response: {{a.offerResponse}}</p>}
     </article>
   } @empty {
     <s2w-empty

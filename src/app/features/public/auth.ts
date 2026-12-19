@@ -18,6 +18,7 @@ export class Auth {
   fb = inject(FormBuilder);
   kind = this.route.snapshot.data['kind'] as string;
   error = '';
+  showPassword = false;
   form = this.fb.nonNullable.group({
     name: [''],
     email: ['', [Validators.required, Validators.email]],
@@ -36,9 +37,10 @@ export class Auth {
     if (this.signing) {
       this.form.controls.name.addValidators(Validators.required);
       this.form.controls.confirmation.addValidators(Validators.required);
-      if (!this.company) this.form.controls.universityId.addValidators(Validators.required);
+
     }
   }
+  demo(role:string){this.form.patchValue({email:role+'@skill2work.demo',password:'Demo123!'});this.submit();}
   submit() {
     this.error = '';
     this.form.markAllAsTouched();

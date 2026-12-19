@@ -13,8 +13,43 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <link rel="alternate icon" href="assets/favicon.ico" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <style>
+      #s2w-boot{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#f7f8fe;color:#483d75;padding:clamp(15px,5vw,70px);font-family:system-ui,sans-serif}
+      #s2w-boot .skeleton-shape{background:#ddd8f1;border-radius:14px;filter:blur(2px);animation:s2w-shimmer 1.6s ease-in-out infinite alternate}
+      #s2w-boot .skeleton-nav{height:62px;border-radius:999px;margin-bottom:clamp(35px,8vh,95px);background:#e7e3f5}
+      #s2w-boot .skeleton-layout{max-width:1360px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center;min-height:52vh}
+      #s2w-boot .skeleton-text{display:grid;gap:16px}
+      #s2w-boot .skeleton-line{height:55px;width:91%}
+      #s2w-boot .skeleton-line.short{width:69%}
+      #s2w-boot .skeleton-sub{height:18px;width:80%;margin-top:12px}
+      #s2w-boot .skeleton-button{height:49px;width:48%;margin-top:15px;border-radius:999px;background:#c4b8ef}
+      #s2w-boot .skeleton-preview{width:80%;aspect-ratio:1.4;margin:auto;border-radius:20px;background:linear-gradient(130deg,#ded8f3,#e9e4f7)}
+      #s2w-boot #boot-status{position:absolute;bottom:30px;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.02em}
+      #s2w-boot[data-private] .skeleton-layout{grid-template-columns:22% 1fr;gap:5%;align-items:stretch}
+      #s2w-boot[data-private] .skeleton-preview{width:100%;aspect-ratio:auto;height:46vh}
+      #s2w-boot[data-dark]{background:#151629;color:#ddd4ed}
+      #s2w-boot[data-dark] .skeleton-shape{background:#30294a}
+      @keyframes s2w-shimmer{from{opacity:.45}to{opacity:.95}}
+      @media(max-width:650px){#s2w-boot .skeleton-layout{grid-template-columns:1fr;gap:34px}#s2w-boot .skeleton-line{height:37px}#s2w-boot .skeleton-preview{width:78%;max-height:200px}#s2w-boot[data-private] .skeleton-layout{grid-template-columns:1fr}#s2w-boot[data-private] .skeleton-preview{height:30vh}}
+      @media(prefers-reduced-motion:reduce){#s2w-boot .skeleton-shape{animation:none}}
+    </style>
   </head>
   <body>
-    <app-root></app-root>
+    <app-root><div id="s2w-boot" aria-busy="true" role="status">
+      <div class="skeleton-nav skeleton-shape" aria-hidden="true"></div>
+      <div class="skeleton-layout" aria-hidden="true">
+        <div class="skeleton-text"><div class="skeleton-line skeleton-shape"></div><div class="skeleton-line short skeleton-shape"></div><div class="skeleton-sub skeleton-shape"></div><div class="skeleton-button skeleton-shape"></div></div>
+        <div class="skeleton-preview skeleton-shape"></div>
+      </div>
+      <div id="boot-status">Loading Skill2Work…</div>
+    </div></app-root>
+    <script>
+      try {
+        var boot=document.getElementById('s2w-boot');
+        if(localStorage.getItem('s2w.theme')==='dark')boot.setAttribute('data-dark','');
+        if(/(?:^|\/)(candidate|company|university|admin)(?:\/|$)/.test(location.pathname+location.hash))boot.setAttribute('data-private','');
+        if(localStorage.getItem('s2w.language')==='ar')document.getElementById('boot-status').textContent='جارٍ تحميل Skill2Work…';
+      } catch(e){}
+    </script>
   </body>
 </html>

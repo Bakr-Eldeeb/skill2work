@@ -1,20 +1,17 @@
 <main class="auth-layout">
   <section class="auth-story">
-    <a routerLink="/"><s2w-logo /></a>
+    <div class="portal-art" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+    <a class="story-brand" routerLink="/"><img src="assets/skill2work-mark.svg" alt="" /> <strong>Skill2Work</strong></a>
     <div class="story">
-      <span class="badge mint">{{ 'Prove Skills. Find Work.' | t }}</span>
-      <h2 class="spaced">{{ 'Build your next chapter.' | t }}</h2>
-      <p>
-        {{
-          'Turn the skills you claim into evidence you can explain. Discover opportunities that fit what you know, and see what to work on next.'
-            | t
-        }}
-      </p>
-      <div class="card">
-        <span class="step-number">01 → 02 → 03</span>
-        <h3>{{ 'Claim your skills' | t }} · {{ 'Build your passport' | t }}</h3>
+      <h2>{{ 'Build your next chapter.' | t }}</h2>
+      <p>{{ 'Turn the skills you claim into evidence you can explain. Discover opportunities that fit what you know, and see what to work on next.' | t }}</p>
+      <div class="auth-features">
+        <article><span class="feature-icon">✓</span><strong>{{ 'Claim your skills' | t }}</strong><p>Build a profile around what you know.</p></article>
+        <article><span class="feature-icon">◇</span><strong>{{ 'Build your passport' | t }}</strong><p>Show evidence of each verified skill.</p></article>
+        <article><span class="feature-icon">↗</span><strong>{{ 'Find jobs' | t }}</strong><p>Connect with employers and opportunities.</p></article>
       </div>
     </div>
+    <p class="story-foot">Skill2Work · {{ 'Prove Skills. Find Work.' | t }}</p>
   </section>
   <section class="auth-form">
     <div class="auth-panel">
@@ -22,7 +19,7 @@
       <div class="auth-brand">
         <a routerLink="/"><s2w-logo /></a>
       </div>
-      <div class="row">
+      <div class="auth-toolbar">
         <div>
           <button class="quiet" (click)="p.toggleLanguage()">
             {{ p.language() === 'en' ? 'عربي' : 'English' }}</button><button
@@ -35,7 +32,7 @@
         </div>
       </div>
       <h1>{{ (signing ? 'Create account' : 'Welcome back') | t }}</h1>
-      <a class="small text-link" routerLink="/technology">{{ 'About the technology' | t }}</a>
+      <p class="auth-sub">{{ (signing ? 'Build your next chapter.' : 'Sign in to continue to Skill2Work.') | t }}</p>
       <form [formGroup]="form" (ngSubmit)="submit()">
         @if (signing) {
           <label
@@ -47,14 +44,14 @@
           >{{ 'Email' | t
           }}<input type="email" formControlName="email" autocomplete="email" required /></label
         ><label
-          >{{ 'Password' | t
+           class="password-field">{{ 'Password' | t
           }}<input
-            type="password"
+            [type]="showPassword ? 'text' : 'password'"
             formControlName="password"
             [attr.autocomplete]="signing ? 'new-password' : 'current-password'"
             required
             minlength="8"
-        /></label>
+        /><button class="password-toggle" type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">{{ showPassword ? 'Hide' : 'Show' }}</button></label>
         @if (signing) {
           <label
             >{{ 'Confirm password' | t
@@ -68,8 +65,8 @@
             <div class="fields">
               <label
                 >{{ 'University' | t
-                }}<select formControlName="universityId" required>
-                  <option value="">{{ 'Choose university' | t }}</option>
+                }}<select formControlName="universityId">
+                  <option value="">{{ 'No university / choose later' | t }}</option>
                   @for (u of s.state().universities; track u.id) {
                     <option [value]="u.id">{{ u.name }}</option>
                   }
@@ -87,7 +84,7 @@
               >
             </div>
             <p class="form-help">
-              {{ 'University selection is self-reported, not enrollment-verified.' | t }}
+              {{ 'University selection does not grant access. Request verification after signup.' | t }}
             </p>
           }
         }
@@ -98,6 +95,7 @@
           {{ (signing ? 'Create account' : 'Sign in') | t }} ↗
         </button>
       </form>
+      @if(!signing){<details class="demo-picker"><summary>Try a demo account</summary><div class="demo-choices"><button type="button" class="secondary" (click)="demo('bakr')">Bakr Eldeeb</button>@for(role of ["company","university","admin"];track role){<button type="button" class="secondary" (click)="demo(role)">{{role | t}}</button>}</div><small>Mock data only. No real authentication provider.</small></details>}
       <div class="auth-links">
         @if (signing) {
           <a routerLink="/sign-in">{{ 'Sign in' | t }}</a>
@@ -106,6 +104,7 @@
           ><a routerLink="/company-sign-up">{{ 'For companies' | t }} · {{ 'Sign up' | t }}</a>
         }
       </div>
+      <a class="auth-tech" routerLink="/technology">{{ 'About the technology' | t }}</a>
     </div>
   </section>
 </main>

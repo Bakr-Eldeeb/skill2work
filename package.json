@@ -5,7 +5,7 @@
   "scripts": {
     "start": "ng serve --host 127.0.0.1 --port 4200",
     "build": "ng build",
-    "test:domain": "node --import tsx --test tests/domain.test.ts",
+    "test:domain": "node --import tsx --test tests/domain.test.ts tests/messaging.test.ts",
     "test:e2e": "playwright test",
     "test:dom": "ng build && node --import tsx --test tests/dom.test.mjs",
     "test:server": "node scripts/verify-server.mjs",
@@ -17,7 +17,9 @@
     "test:source": "node --test tests/source.test.mjs",
     "test:v3": "ng build && node --import tsx --test tests/v3.test.mjs",
     "test:v4": "node --import tsx --test tests/v4.test.mjs tests/media.test.mjs",
-    "test:passport": "node --import tsx --test tests/passport.test.mjs"
+    "test:passport": "node --import tsx --test tests/passport.test.mjs",
+    "preview:local": "node scripts/local-preview.mjs",
+    "test:trust": "node --import tsx --test tests/trust-workflows.test.mjs"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || ^26.0.0"

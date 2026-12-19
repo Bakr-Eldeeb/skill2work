@@ -3,12 +3,19 @@ import assert from 'node:assert/strict';
 import { seed } from '../src/app/core/seed';
 import { match, overall, eligible, recommended, jobErrors } from '../src/app/core/matching';
 import { fixtureScore, questions } from '../src/app/core/assessment';
-test('deterministic coherent seed counts and demo accounts', () => {
+test('coherent seed counts, demo accounts and simulated evidence', () => {
   const d = seed();
-  assert.equal(d.candidates.length, 50);
+  assert.equal(d.candidates.length, 51);
   assert.equal(d.companies.length, 10);
   assert.equal(d.universities.length, 3);
-  assert.deepEqual(seed(), d);
+  const bakr = d.candidates.find((c) => c.id === 'c-bakr-demo')!;
+  assert.ok(bakr);
+  assert.equal(bakr.skills.filter((s) => (s.score ?? -1) >= 60 && s.simulated).length, 10);
+  assert.deepEqual(bakr.skills.filter((s) => s.score === undefined).map((s) => s.name), ['Supabase', 'Firebase']);
+  assert.equal(d.results.filter((r) => r.candidateId === bakr.id && r.simulated).length, 10);
+  assert.ok(d.users.some((u) => u.email === 'bakr@skill2work.demo' && u.entityId === bakr.id));
+  assert.ok(d.fairs.every((f) => Date.parse(f.date) > Date.now()));
+  assert.equal(new Set(d.candidates.map((c) => c.id)).size, d.candidates.length);
   for (const j of d.jobs) assert.deepEqual(jobErrors(j.skills), []);
 });
 test('match, missing evidence, zero result, overall and track change', () => {
@@ -18,9 +25,11 @@ test('match, missing evidence, zero result, overall and track change', () => {
   assert.equal(match(c, j), 55.5);
   assert.equal(overall(c, d.trackWeights), 57.7);
   assert.equal(match({ ...c, skills: [] }, j), null);
-  assert.equal(match({ ...c, skills: [{ name: 'Angular', score: 0 }] }, j), 0);
+  assert.equal(match({ ...c, skills: [{ name: 'Angular', score: 0 }] }, j), null);
+  assert.equal(match({ ...c, skills: [{ name: 'Angular', score: 0 }, { name: 'TypeScript', score: 0 }] }, j), 0);
   assert.equal(match({ ...c, skills: [{ name: 'Angular' }] }, j), null);
-  assert.equal(match({ ...c, skills: [{ name: 'angular', score: 100 }] }, j), 50);
+  assert.equal(match({ ...c, skills: [{ name: 'angular', score: 100 }] }, j), null);
+  assert.equal(match({ ...c, skills: [{ name: 'angular', score: 100 }, { name: 'typescript', score: 60 }] }, j), 80);
   assert.equal(overall({ ...c, skills: [{ name: 'Unrelated', score: 99 }] }, d.trackWeights), null);
   assert.equal(overall({ ...c, track: 'Backend Development' }, d.trackWeights), 70.9);
 });
@@ -95,12 +104,9 @@ test('publish validation under/over, duplicates, blank skills, thresholds and mu
   ])
     assert.ok(jobErrors(invalid).length);
 });
-test('question counts, full coverage and deterministic MCQ rounding', () => {
-  for (const [level, count] of [
-    ['Easy', 4],
-    ['Medium', 6],
-    ['Hard', 8],
-  ] as const) {
+test('standardized question counts and full coverage regardless of legacy difficulty', () => {
+  for (const level of ['Standard', 'Easy', 'Medium', 'Hard']) {
+    const count = 10;
     const qs = questions(['Angular', 'SQL'], level);
     assert.equal(qs.length, count * 2);
     for (const skill of ['Angular', 'SQL']) {
@@ -109,6 +115,7 @@ test('question counts, full coverage and deterministic MCQ rounding', () => {
       assert.equal(subset.length, count);
     }
     assert.ok(qs.every((q) => !('answer' in q) && !('rubric' in q)));
+    assert.deepEqual(qs, questions(['Angular', 'SQL'], 'Standard'));
   }
   assert.equal(fixtureScore('Angular'), fixtureScore('Angular'));
 });

@@ -775,27 +775,29 @@ footer span {
     flex-basis: 100%;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .intro,
-  .passport-scene,
-  .revealed .step {
-    animation: arrive 0.5s both;
-  }
-  .passport-scene,
-  .revealed .s2 {
-    animation-delay: 0.08s;
-  }
-  .revealed .s3 {
-    animation-delay: 0.16s;
-  }
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
+
+/* Preserve the original artwork; clip only its photographic backdrop, not its printed pages. */
+.passport-cutout {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  filter:drop-shadow(0 12px 10px #25143d33);
+  pointer-events:none;
 }
+.passport-cutout img {
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:100%;
+  clip-path:polygon(2.865% 8.398%, 2.865% 7.324%, 3.190% 6.641%, 3.841% 6.152%, 5.208% 5.566%, 7.812% 5.273%, 38.086% 2.637%, 39.453% 2.539%, 40.299% 2.734%, 41.016% 3.320%, 41.406% 4.199%, 41.667% 5.469%, 41.927% 8.984%, 43.620% 9.375%, 47.135% 10.742%, 51.172% 12.695%, 55.990% 11.230%, 64.388% 9.180%, 72.721% 7.812%, 82.943% 6.738%, 85.547% 6.641%, 86.458% 7.031%, 87.240% 8.008%, 87.630% 9.277%, 87.956% 10.840%, 88.086% 16.016%, 88.086% 82.910%, 87.956% 86.523%, 87.630% 87.891%, 87.174% 88.770%, 86.523% 89.355%, 85.807% 89.648%, 84.180% 89.648%, 72.266% 87.988%, 62.500% 86.914%, 50.456% 85.449%, 45.573% 86.426%, 45.182% 87.793%, 44.661% 89.160%, 43.945% 89.844%, 42.643% 90.137%, 32.552% 91.309%, 20.573% 92.188%, 7.227% 93.555%, 6.315% 93.457%, 6.055% 92.969%, 5.924% 91.602%, 5.078% 69.141%, 3.971% 40.430%, 2.995% 11.914%);
+}
+:host ::highlight(s2w-type-pending) { color:transparent; text-shadow:none; }
+:host ::highlight(s2w-type-caret) { color:transparent; background-color:#6556e8; }
+.landing-hero em.typing-active { background:none; color:#6752df; }
+.landing-hero em.typing-active::after { opacity:0; }
+@media(max-width:650px){.passport-cutout{inset:0 0 21px}}
+/* Fit the original aspect ratio inside the hero, leaving the evidence control clear. */
+.passport-cutout { inset:0 0 38px; container-type:size; grid-template-rows:minmax(0,1fr); }
+.passport-cutout img { display:block; width:min(100%,150cqh); height:auto; max-width:100%; max-height:100%; }
+@media(max-width:650px){.passport-cutout{inset:0 0 36px}}

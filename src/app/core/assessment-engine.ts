@@ -20,19 +20,30 @@ export class DemoAssessmentEngine implements AssessmentEngine {
             status: 'answered' as const,
           },
       );
+      const grades=questions.map((q,i)=> {
+        const r=responses[i];if(r.status==='timed-out')return 0;
+        if(q.type==='mcq')return r.answer===q.correctAnswer?100:0;
+        // Transparent, deliberately limited mock rubric: completeness only, not semantic AI.
+        const words=r.answer.trim().split(/\s+/).filter(Boolean).length;
+        return words>=40?100:words>=20?75:words>=10?50:words>=5?25:0;
+      });
+      const avg=(g:number[])=>Math.round(g.reduce((a,b)=>a+b,0)/g.length);
       return {
         id: crypto.randomUUID(),
         candidateId: attempt.candidateId,
         skill,
-        score: fixtureScore(skill),
+        score: avg(grades),
+        attemptId: attempt.id,
+        flagged: attempt.flagged,
+        topics: [{topic:'Foundations',score:avg(grades.slice(0,2))},{topic:'Applied reasoning',score:avg(grades.slice(2,7))},{topic:'Advanced reasoning',score:avg(grades.slice(7))}],
         date,
         simulated: true,
-        strengths: 'Practice expressing a clear approach and naming assumptions.',
-        weaknesses: 'Add specific examples, test cases and limitations.',
+        strengths: 'Demo rubric: MCQ correctness and open-answer completeness.',
+        weaknesses: 'Open-answer scores use word-count bands only; semantic grading requires the AI backend.',
         responses,
         explanations: questions.map(
           (q, i) =>
-            `Question ${i + 1}: ${q.prompt} ${responses[i].status === 'timed-out' ? (responses[i].answer ? 'Time expired. Your partial response was saved.' : 'Unanswered (time expired).') : 'Your response was recorded.'} Demo feedback: explain your reasoning and acknowledge trade-offs. This fixture does not grade your answer.`,
+            `Question ${i + 1}: ${q.prompt} ${responses[i].status === 'timed-out' ? (responses[i].answer ? 'Time expired. Your partial response was saved.' : 'Unanswered (time expired).') : 'Your response was recorded.'} Mock rubric score: ${grades[i]}%. This is not semantic AI grading.`,
         ),
       };
     });

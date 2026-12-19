@@ -22,7 +22,7 @@ export class MatchExplanation {
   eligibilityText() {
     if (this.eligible()) return 'All required thresholds met.';
     const below = this.requirements(true).some(
-      (r) => this.evidence(r)?.score !== undefined && this.evidence(r)!.score! < (r.minimum ?? 0),
+      (r) => this.evidence(r)?.score !== undefined && this.evidence(r)!.score! < Math.max(60, r.minimum ?? 0),
     );
     return below
       ? 'Some assessed skills are below the employer minimum.'
@@ -40,7 +40,7 @@ export class MatchExplanation {
   state(r: JobSkill) {
     const s = this.evidence(r);
     return s?.score !== undefined
-      ? r.must && s.score < (r.minimum ?? 0)
+      ? r.must && s.score < Math.max(60, r.minimum ?? 0)
         ? 'Below minimum'
         : 'Assessed'
       : s

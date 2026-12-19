@@ -25,6 +25,10 @@ for (const [role, route] of [
   ['university', 'fairs/f1?tab=registrations'],
   ['company', 'dashboard'],
   ['candidate', 'jobs'],
+  ['candidate', 'messages'],
+  ['company', 'messages'],
+  ['admin', 'trust'],
+  ['university', 'verification'],
   ['university', 'dashboard'],
   ['admin', 'companies'],
 ]) {
@@ -55,10 +59,10 @@ for (const [role, route] of [
       assert.ok(w.document.querySelector('main').textContent.length > 60);
       if (role === 'candidate' && route === 'assessments')
         assert.match(w.document.querySelector('main').textContent, /Assessment overview/);
-      const logo = w.document.querySelector('s2w-logo img');
+      const logo = w.document.querySelector('.sidebar .rail-brand img');
       assert.equal(
         logo.src,
-        'https://example.github.io' + base + 'assets/skill2work-logo-light.svg',
+        'https://example.github.io' + base + 'assets/skill2work-mark.svg',
       );
       const favicon = w.document.querySelector('link[rel=icon]');
       assert.equal(favicon.href, 'https://example.github.io' + base + 'assets/favicon.svg');

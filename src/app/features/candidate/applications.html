@@ -61,6 +61,7 @@
 }
 <ng-template #record let-a
   ><s2w-application-timeline [application]="a" />
+  @if(a.status==='Offer'){<section class="card spaced"><h3>Offer decision</h3>@if(a.offerResponse){<p>{{a.offerResponse}}</p>}@else{<div class="actions"><button class="primary" (click)="s.respondOffer(a.id,'Accepted')">Accept offer</button><button class="secondary" (click)="s.respondOffer(a.id,'Declined')">Decline offer</button></div>}</section>}
   @if (a.interview; as interview) {
     <section class="interview invitation-panel">
       <div class="row">

@@ -1,7 +1,7 @@
-<s2w-header title="Assessments" subtitle="Practice assessment" />
+<s2w-header title="Assessments" subtitle="Standardized skill assessment" />
 <div class="notice">
   {{ 'Simulated evidence only; no real AI verification.' | t }}
-  {{ 'Questions, scores and feedback are deterministic UI fixtures, not AI grading.' | t }}
+  {{ 'Local scoring demonstration only. The camera/proctoring integration is not connected.' | t }}
 </div>
 @if (attempt(); as a) {
   <article class="card assessment-live">
@@ -69,35 +69,15 @@
       <label
         >{{ 'Select skill' | t
         }}<select name="target" [(ngModel)]="target">
-          <option value="">
-            {{ 'Full assessment' | t }} · {{ selectedSkills.length }} {{ 'My skills' | t }}
-          </option>
+          <option value="">Choose one skill</option>
           @for (skill of c.skills; track skill.name) {
             <option [value]="skill.name">{{ skill.name }}</option>
           }
         </select></label
       >
-      @if (!target) {
-        <label
-          >{{ 'Full assessment mode' | t }}
-          <select name="fullMode" [(ngModel)]="fullMode">
-            <option value="new">{{ 'Assess unverified skills' | t }}</option>
-            <option value="all">{{ 'Reassess eligible skills' | t }}</option>
-          </select>
-        </label>
-      }
-      <label
-        >{{ 'Difficulty' | t
-        }}<select name="difficulty" [(ngModel)]="difficulty">
-          @for (level of ['Easy', 'Medium', 'Hard']; track level) {
-            <option [value]="level">{{ level | t }}</option>
-          }
-        </select></label
-      >
-      <p class="muted">
-        {{ count() }} {{ 'questions' | t }} ·
-        {{ 'A 24-hour cooldown applies to each evaluated skill.' | t }}
-      </p>
+      <div class="notice">Fixed blueprint: 10 questions · 2 foundational / 5 applied / 3 advanced · same rules for everyone. Seven-day cooldown; three attempts per 30 days.</div>
+      <label class="check"><input type="checkbox" name="consent" [(ngModel)]="consent" /> I understand that starting counts as an attempt, including cancellation.</label>
+      <label class="check"><input type="checkbox" name="flag" [(ngModel)]="simulateFlag" /> Demo only: simulate a proctoring flag (human review required)</label>
       @if (error) {
         <p class="error" role="alert">{{ error | t }}</p>
       }

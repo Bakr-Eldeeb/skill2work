@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {seed} from '../src/app/core/seed';
+import {canSend, visibleMessages, unreadMessages} from '../src/app/core/messaging';
+test('only candidate and approved company participants access direct messages; either can initiate',()=>{
+ const d=seed();
+ const candidate=d.users.find(u=>u.entityId==='c1')!;
+ const company=d.users.find(u=>u.entityId==='co1')!;
+ const other=d.users.find(u=>u.entityId==='c2')!;
+ const pending=d.users.find(u=>u.entityId==='co10')!;
+ assert(canSend(d,candidate,'c1','co1'));
+ assert(canSend(d,company,'c1','co1'));
+ assert(!canSend(d,other,'c1','co1'));
+ assert(!canSend(d,pending,'c1','co10'));
+ assert(!canSend(d,candidate,'c1','co10'));
+ assert(!canSend(d,d.users.find(u=>u.role==='admin'),'c1','co1'));
+ d.messages=[{id:'m',candidateId:'c1',companyId:'co1',sender:'candidate',text:'Test',date:'2026-12-19'}];
+ assert.equal(visibleMessages(d,other).length,0);
+ assert.equal(visibleMessages(d,company).length,1);
+ assert.equal(unreadMessages(d,company),1);
+ assert.equal(unreadMessages(d,candidate),0);
+ d.messages[0].readAt='2026-12-19';
+ assert.equal(unreadMessages(d,company),0);
+ assert(d.candidates.some(c=>c.name==='Bakr Eldeeb'&&c.portfolio?.length===5));
+});

@@ -16,6 +16,9 @@ export class FairTickets {
   @Input({ required: true }) fair!: Fair;
   s = inject(DemoRepository);
   search = '';
+  payload = "";
+  checkIn(){try{this.s.checkIn(this.fair.id,this.payload);this.error="";this.payload="";this.s.notify("Entry recorded.");}catch(e){this.error=(e as Error).message;}}
+  code(r:FairRegistration){return ticketPayload(r);}
   searchBy = 'all';
   selected = '';
   error = '';
@@ -88,7 +91,7 @@ export class FairTickets {
         this.s.candidate(r.candidateId).name ?? '',
         'Registration: ' + r.id,
         'Student ID: ' + r.studentId,
-        'Registration ticket · no attendance status',
+        'Single-use event ticket',
       ].forEach((line, i) => ctx.fillText(line, 40, 140 + i * 60, 750));
       const qr = QRCode.create(ticketPayload(r), { errorCorrectionLevel: 'M' });
       const scale = 7;

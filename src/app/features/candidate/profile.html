@@ -3,6 +3,7 @@
     [title]="readonly ? 'Candidate profile' : 'My profile'"
     [subtitle]="c.headline || c.track"
   >
+    @if (readonly) {<a class="primary" routerLink="/company/messages" [queryParams]="{candidate:c.id}">{{ 'Message candidate' | t }}</a>}
     @if (!readonly && !editing) {
       <button class="primary" (click)="edit()">✎ {{ 'Edit profile' | t }}</button>
     }
@@ -33,6 +34,7 @@
         ><label
           >{{ 'University' | t
           }}<select name="universityId" [(ngModel)]="d.universityId">
+            <option value="">No university</option>
             @for (u of s.state().universities; track u.id) {
               <option [value]="u.id">{{ u.name }}</option>
             }
@@ -60,10 +62,12 @@
           >{{ 'Portfolio website' | t
           }}<input name="website" type="url" [(ngModel)]="d.website" placeholder="https://"
         /></label>
+        <label>LinkedIn<input name="linkedin" type="url" [(ngModel)]="d.linkedin" placeholder="https://" /></label>
       </div>
+      <label class="check"><input type="checkbox" name="shareContact" [(ngModel)]="d.shareContact"> Share email and phone with recruiters</label>
       <p class="notice">
         {{
-          'Signed-in recruiters can view your complete profile, including email and phone. Use only test contact information in this prototype.'
+          'Recruiters can view your portfolio; contact details are hidden unless shared. Use test data only.'
             | t
         }}
       </p>
@@ -151,7 +155,7 @@
                 >{{ 'Team or solo' | t
                 }}<select [name]="'team' + i" [(ngModel)]="p.team">
                   <option>Solo</option>
-                  <option>Team</option>
+                  <option>Team</option><option>Not specified</option>
                 </select></label
               ><label
                 >{{ 'Your role' | t
@@ -215,7 +219,7 @@
           <p class="eyebrow">{{ 'Career story' | t }} · {{ c.track }}</p>
           <h2>{{ c.name }}</h2>
           <p>{{ c.headline || c.track }}</p>
-          <p class="muted">{{ c.location }}</p>
+          <p class="muted">{{ c.location }} · {{ (c.affiliation?.status === "Verified" ? "University verified" : "University not verified") | t }}</p>
         </div>
       </div>
     </article>
@@ -253,66 +257,25 @@
               <button class="text-link" (click)="edit()">✎ {{ 'Edit projects' | t }}</button>
             }
           </div>
-          <div class="portfolio-grid">
-            @for (p of c.portfolio; track p.id) {
-              <article class="portfolio-card">
-                <s2w-profile-media kind="cover" [value]="p.thumbnail || ''" [alt]="p.title" />
-                <div class="portfolio-body">
-                  <span class="badge">{{ p.team | t }}{{ p.role ? ' · ' + p.role : '' }}</span>
-                  <h3>{{ p.title }}</h3>
-                  <p>{{ p.description }}</p>
-                  <div class="technology-tags">
-                    @for (tag of p.skills.split(','); track $index) {
-                      @if (tag.trim()) {
-                        <span>{{ tag.trim() }}</span>
-                      }
-                    }
-                  </div>
-                  <small>{{ p.category }}</small>
-                  <div class="actions">
-                    @for (
-                      link of [
-                        { label: 'GitHub', value: p.github },
-                        { label: 'Live website', value: p.website },
-                        { label: 'Design case study', value: p.caseStudy },
-                        { label: 'Video demonstration', value: p.video },
-                      ];
-                      track link.label
-                    ) {
-                      @if (safeUrl(link.value); as href) {
-                        <a class="text-link" [href]="href" target="_blank" rel="noopener noreferrer"
-                          >{{ link.label | t }} ↗</a
-                        >
-                      }
-                    }
-                  </div>
-                </div>
-              </article>
-            } @empty {
-              <s2w-empty
-                text="Let your work tell the story."
-                description="Projects can include code, design, a website or a video."
-              >
-                @if (!readonly) {
-                  <button class="secondary" (click)="edit()">{{ 'Add project' | t }}</button>
-                }
-              </s2w-empty>
-            }
-          </div>
+          @if(c.portfolio?.length){<s2w-project-archive [projects]="c.portfolio"/>}
+          @else {<s2w-empty text="Let your work tell the story." description="Projects can include code, design, a website or a video.">
+            @if(!readonly){<button class="secondary" (click)="edit()">{{ 'Add project' | t }}</button>}
+          </s2w-empty>}
         </section>
       </div>
       <aside class="stack">
         <section class="card contact-card">
           <h2>{{ 'Contact' | t }}</h2>
-          @if (c.contactEmail) {
+          @if ((!readonly || c.shareContact) && c.contactEmail) {
             <a [href]="'mailto:' + c.contactEmail">{{ c.contactEmail }}</a>
           }
-          @if (c.phone) {
+          @if ((!readonly || c.shareContact) && c.phone) {
             <a [href]="'tel:' + c.phone">{{ c.phone }}</a>
           }
           @for (
             link of [
               { label: 'GitHub', value: c.github },
+              { label: 'LinkedIn', value: c.linkedin },
               { label: 'Portfolio website', value: c.website },
             ];
             track link.label
@@ -321,24 +284,27 @@
               <a [href]="href" target="_blank" rel="noopener noreferrer">{{ link.label | t }} ↗</a>
             }
           }
+          @if (readonly && !c.shareContact) {<p class="muted">Contact details are private.</p>}
           @if (!c.contactEmail && !c.phone) {
             <p class="muted">{{ 'Contact details have not been added.' | t }}</p>
           }
         </section>
         <section class="card">
           <h2>{{ 'Skills & Passport' | t }}</h2>
+          <p class="muted">{{ 'Practice result — not AI grading or certification.' | t }}</p>
           @if (s.overall(c) !== null) {
             <s2w-score [value]="s.overall(c)" label="Overall score" />
           }
           @for (skill of c.skills; track skill.name) {
             <details class="skill-proof">
               <summary>
-                {{ skill.name }} <strong>{{ skill.score ?? ('Claimed' | t) }}</strong>
+                {{ skill.name }} <strong>{{ skill.score === undefined ? 'Claimed' : (skill.score >= 60 ? 'Verified · ' : 'Not Verified · ') + skill.score + '%' }}</strong>
               </summary>
               <p>{{ skill.date | date: 'mediumDate' }}</p>
               <p>{{ skill.summary }}</p>
               @if (skill.score !== undefined) {
                 <small>{{ 'Practice result — not AI grading or certification.' | t }}</small>
+                @for(r of s.state().results;track r.id){@if(r.candidateId===c.id && r.skill===skill.name && r.date===skill.date && r.review!=='Invalidated' && r.review!=='Pending'){<p>{{r.strengths}}</p><p>{{r.weaknesses}}</p>@for(topic of r.topics;track topic.topic){<p>{{topic.topic}}: {{topic.score}}%</p>}}}
               }
             </details>
           } @empty {

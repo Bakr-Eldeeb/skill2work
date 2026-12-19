@@ -6,7 +6,7 @@
 >
   <div class="entry-main">
     <div class="entry-title">
-      <span class="status">{{ (skill.score !== undefined ? 'Assessed' : 'Claimed') | t }}</span>
+      <span class="status">{{ (skill.score !== undefined ? (skill.score >= 60 ? 'Verified' : 'Not Verified') : (e.result?.review === 'Pending' ? 'Pending review' : 'Claimed')) | t }}</span>
       <h3 dir="auto">{{ skill.name }}</h3>
       @if (skill.score !== undefined) {
         <strong class="number"
@@ -16,7 +16,7 @@
         <span class="reserved">{{ 'Not Assessed Yet' | t }}</span>
       }
     </div>
-    @if (paper() && skill.score !== undefined) {
+    @if (paper() && skill.score !== undefined && skill.score >= 60) {
       <s2w-passport-stamp [date]="e.date" [name]="skill.name" />
     }
   </div>

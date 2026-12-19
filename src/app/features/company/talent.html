@@ -2,7 +2,7 @@
   title="Find candidates"
   [subtitle]="
     recommended
-      ? 'Only candidates with every Must-Have evaluated and meeting each minimum are recommended.'
+      ? 'Technical recommendations require every Must-Have verified and meeting its minimum. Human hiring decisions remain separate.'
       : 'All candidates'
   "
 />
@@ -79,8 +79,8 @@
       </div>
       <div class="chips spaced">
         @for (skill of c.skills; track skill.name) {
-          <span [class.verified]="skill.score !== undefined"
-            >{{ skill.name }} · {{ skill.score ?? ('Claimed' | t) }}</span
+          <span [class.verified]="(skill.score ?? 0) >= 60"
+            >{{ skill.name }} · {{ skill.score === undefined ? 'Claimed' : (skill.score >= 60 ? 'Verified ' : 'Not Verified ') + skill.score + '%' }}</span
           >
         }
       </div>
@@ -89,7 +89,7 @@
           class="text-link"
           [routerLink]="['/company/candidates', c.id]"
           >{{ 'View candidate' | t }} ↗</a
-        >
+        ><a class="text-link" routerLink="/company/messages" [queryParams]="{candidate:c.id}">{{ 'Message candidate' | t }}</a>
       </div>
     </article>
   } @empty {

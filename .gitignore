@@ -6,3 +6,8 @@ test-results/
 playwright-report/
 *.log
 .env
+
+# Local visual-review captures and private review notes
+preview/
+LOCAL-REVIEW.md
+PREVIEW-TEST-REPORT.md

@@ -1,3 +1,4 @@
+import type { DirectMessage } from './messaging';
 export type Role = 'candidate' | 'company' | 'university' | 'admin';
 export type Status = 'Applied' | 'Shortlisted' | 'Interview' | 'Offer' | 'Hired' | 'Rejected';
 export interface User {
@@ -9,6 +10,7 @@ export interface User {
   name: string;
 }
 export interface Skill {
+  review?: "Pending" | "Approved" | "Invalidated";
   name: string;
   score?: number;
   date?: string;
@@ -26,7 +28,7 @@ export interface PortfolioProject {
   caseStudy?: string;
   video?: string;
   thumbnail?: string;
-  team: 'Solo' | 'Team';
+  team: 'Solo' | 'Team' | 'Not specified';
   role?: string;
 }
 export interface CareerEntry {
@@ -38,6 +40,8 @@ export interface CareerEntry {
   description: string;
 }
 export interface Candidate {
+  affiliation?: { studentId: string; email: string; status: "Pending" | "Verified" | "Rejected" | "Revoked"; date: string; reason?: string };
+  shareContact?: boolean;
   id: string;
   name: string;
   location: string;
@@ -50,6 +54,7 @@ export interface Candidate {
   skills: Skill[];
   headline?: string;
   contactEmail?: string;
+  linkedin?: string;
   phone?: string;
   github?: string;
   website?: string;
@@ -108,6 +113,8 @@ export interface Interview {
   note: string;
 }
 export interface Application {
+  humanReview?: { scores: Record<string, number>; notes: string; reviewer: string; date: string };
+  offerResponse?: "Accepted" | "Declined";
   id: string;
   candidateId: string;
   jobId: string;
@@ -118,6 +125,7 @@ export interface Application {
   interview?: Interview;
 }
 export interface Fair {
+  capacity?: number;
   id: string;
   universityId: string;
   name: string;
@@ -132,6 +140,7 @@ export interface FairRegistration {
   fairId: string;
   studentId: string;
   ticketToken?: string;
+  checkedInAt?: string;
 }
 export interface Notification {
   id: string;
@@ -146,6 +155,7 @@ export interface AssessmentQuestion {
   type: 'mcq' | 'open';
   prompt: string;
   options?: string[];
+  correctAnswer?: string;
 }
 export interface QuestionResponse {
   questionId: string;
@@ -153,6 +163,11 @@ export interface QuestionResponse {
   status: 'answered' | 'timed-out';
 }
 export interface AssessmentResult {
+  review?: "Pending" | "Approved" | "Invalidated";
+  attemptId?: string;
+  flagged?: boolean;
+  reviewNote?: string;
+  topics?: { topic: string; score: number }[];
   responses?: QuestionResponse[];
   id: string;
   candidateId: string;
@@ -165,6 +180,8 @@ export interface AssessmentResult {
   explanations: string[];
 }
 export interface AssessmentAttempt {
+  id?: string;
+  flagged?: boolean;
   responses?: QuestionResponse[];
   candidateId: string;
   difficulty: string;
@@ -184,7 +201,11 @@ export interface DemoState {
   fairs: Fair[];
   registrations: FairRegistration[];
   notifications: Notification[];
+  messages?: DirectMessage[];
   results: AssessmentResult[];
+  attempts?: { id: string; candidateId: string; skill: string; date: string; status: "Started" | "Completed" | "Abandoned" }[];
+  studentRegistry?: { universityId:string; studentId:string; email:string }[];
+  audit?: { actor: string; action: string; date: string }[];
   trackWeights: Record<string, Record<string, number>>;
 }
 

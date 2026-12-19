@@ -26,14 +26,14 @@ import { TranslatePipe } from '../../core/preferences';
       <h2>{{ 'Career fair tickets' | t }}</h2>
       <p>
         {{
-          'QR tickets identify a local registration using an opaque token. They are prototype presentation tickets, not secure admission credentials. No attendance or check-in is recorded.'
+          'QR tickets identify a local registration using an opaque token. They are prototype presentation tickets, not secure admission credentials. The university must approve affiliation first; the local event check-in records one successful entry and rejects reuse. Server-side enforcement is required in production.'
             | t
         }}
       </p>
       <h2>{{ 'Privacy' | t }}</h2>
       <p>
         {{
-          'Signed-in recruiters can view candidate contact details. Use fictional profiles and test contacts. A production service requires explicit privacy choices, server authorization and shared storage.'
+          'Recruiters can view contact details only when the candidate opts in. Use fictional profiles and test contacts. A production service requires explicit privacy choices, server authorization and shared storage.'
             | t
         }}
       </p>

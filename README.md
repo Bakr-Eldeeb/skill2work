@@ -1,8 +1,8 @@
-# Skill2Work — Interactive Skill Passport preview
+# Skill2Work — Recruitment platform demo
 
-This review copy extends V4 with an interactive candidate Skill Passport. See [the preview guide](PASSPORT_PREVIEW.md), [changelog](PASSPORT_CHANGELOG.md) and [test report](PASSPORT_TEST_REPORT.md). The visual captures and animated walkthrough are in `review/`. The V4 and earlier reports below describe the baseline.
+Public Angular demonstration of skills-based recruitment for candidates, employers and universities. The latest release includes the candidate portfolio archive, direct messages, university verification, event-specific single-use check-in, standardized assessments, human integrity and hiring decisions, and updated authentication and navigation.
 
-Incremental upgrade of the latest V3 source. See V4_CHANGELOG.md, V4_SCREEN_MAP.md and V4_TEST_REPORT.md. Previous V3/final reports describe historical versions. No public repository has been changed or deployed.
+[GitHub Pages demo](https://bakr-eldeeb.github.io/skill2work/). This is a browser-only prototype. All assessment scores and workflow decisions are simulated, including the example results on Bakr Eldeeb’s demo profile. The historical V4/Passport reports document earlier versions.
 
 ## Windows: extract and start
 
@@ -42,7 +42,8 @@ All seed accounts use **Demo123!**. Settings never prints/prefills current passw
 
 | Role         | Email                      |
 | ------------ | -------------------------- |
-| Candidate    | candidate@skill2work.demo  |
+| Candidate (Bakr demo) | bakr@skill2work.demo |
+| Candidate (original fixture; manual entry) | candidate@skill2work.demo |
 | Company      | company@skill2work.demo    |
 | University   | university@skill2work.demo |
 | System Admin | admin@skill2work.demo      |
@@ -60,25 +61,25 @@ Shared Back controls use role-safe internal history or the appropriate parent af
 
 ## Demo state and assessment boundaries
 
-The dataset contains 50 fictional Egyptian candidates, 10 fictional companies and 3 universities including ECU. Data persists across refreshes/sign-ins at the same browser origin and synchronizes through storage events. It is not shared between devices. Settings → Reset demo data asks for confirmation and restores fixtures.
+The dataset contains 50 fictional Egyptian candidates plus the Bakr presentation account, 10 fictional companies and 3 universities including ECU. Data persists across refreshes/sign-ins at the same browser origin and synchronizes through storage events. It is not shared between devices. Settings → Reset demo data asks for confirmation and restores fixtures.
 
 Local authentication is deliberately demo-only: passwords are stored locally as fixtures, and route guards are not production security. Do not use personal information or a real password.
 
-Assessments are text-only **Demo Simulation**, not LLM grading. Fixed scores do not evaluate answer quality. Full initial assessment targets all unassessed claims; eligible full reassessment targets evaluated skills beyond the 24-hour cooldown. Easy/Medium/Hard use 4/6/8 questions per targeted skill with `Math.round(count * 0.3)` MCQs and the remainder open-ended. Demo timer duration is `DEMO_QUESTION_SECONDS` in `src/app/core/assessment.ts`. Server-controlled timing is future API work.
+Assessments are text-only **Demo Simulation**, with 10 questions per skill (3 MCQs and 7 open responses), the same blueprint for all candidates, seven-day cooldown and a rolling three-attempt limit. The local scoring demo is not an AI evaluation. Flagged attempts require human review before their results count. Employers independently set per-skill thresholds and verified evidence requires at least 60%. The final hiring decision requires a human scorecard.
 
 Typed drafts recover in the same tab. Timeouts preserve partial text and store a separate timeout status, never an invented response. Recoverable errors retain the attempt; deliberate cancellation asks before discarding it. Newest successfully saved results replace previous visible skill results. Practice/preview disclosures are concentrated in assessment/result details and the dedicated Technology page. No genuine AI verification is claimed.
 
-Jobs use per-Must-Have minimum assessed scores (0–100), with optional Nice-to-Haves and no employer-entered weights. Required Skill Evidence Score is the arithmetic mean across all Must-Haves; missing/unassessed adds no evidence contribution. With none assessed the score is absent. Coverage and eligibility are separate. Eligible recommendations sort by required evidence score, assessed optional count, optional average, career-track overall, then candidate ID. Overall still uses separate career-track importance weights. Applying never requires assessment.
+Jobs use per-Must-Have minimum assessed scores (0–100), with optional Nice-to-Haves and no employer-entered weights. Required Skill Evidence Score is the arithmetic mean across all Must-Haves and remains unavailable until every required skill has been assessed. Coverage and eligibility are separate. Eligible recommendations sort by required evidence score, assessed optional count, optional average, career-track overall, then candidate ID. Overall still uses separate career-track importance weights. Applying never requires assessment.
 
 ## Profiles, media and fair tickets
 
-Candidate Profile is view-first with structured education/experience and multiple projects (code, design, video or live site). Approved signed-in recruiters see the same complete read-only profile and contact details; public visitors cannot. Company and University profiles use one shared organization presentation, with authorized editing only. University analytics is aggregate-only; registration tickets contain identities only within that university's fair management.
+Candidate Profile is view-first with structured education/experience and multiple projects (code, design, video or live site). Approved signed-in recruiters see the same read-only profile; contact details are shared only with candidate consent. Candidate and approved company accounts can message each other. The messages are stored in this browser only. Company and University profiles use one shared organization presentation, with authorized editing only. University analytics is aggregate-only; registration tickets contain identities only within that university's fair management.
 
-Image uploads accept JPG/PNG/WebP up to 5 MB, resize to at most 1400px, encode WebP and cap the stored blob at 400 KB. IndexedDB stores media; snapshots store references. A bounded small-image data URL fallback is used when IndexedDB is unavailable. Quota/decode failures preserve the saved profile and show an error. Media remains on the same browser origin and is not a server upload. Source ZIPs do not contain users' uploaded browser media.
+Image uploads accept JPG/PNG/WebP up to 5 MB, resize to at most 1400px, encode WebP and cap the stored blob at 400 KB. IndexedDB stores media; snapshots store references. A bounded small-image data URL fallback is used when IndexedDB is unavailable. Quota/decode failures preserve the saved profile and show an error. Media remains on the same browser origin and is not a server upload. Source ZIPs do not contain users' uploaded browser media; the public demo includes only the supplied presentation portrait, cover and project thumbnails.
 
 Version 2 snapshots retain the existing localStorage key and accounts. Migration removes employer skill weights, preserves required minimums, strips optional minimums, adds profile collections and stable opaque ticket tokens, and preserves applications/interviews. Invalid legacy requirement lists become repairable drafts. Do not clear browser storage to upgrade.
 
-Fair registration creates a correct QR using the bundled `qrcode` encoder. It encodes only an opaque random token, not Student ID or contacts. The candidate can download a complete ticket PNG or print; university fair Registration Tickets supports search, individual view/export and a bulk print sheet. Print all clears the search filter. No scanning, check-in, attendance or secure admission feature is provided. Tickets are client-side prototype presentation artifacts, not secure credentials. They are consistent across roles in ONE browser only: another device/browser cannot see these registrations without a future shared backend. University changes cancel previous registrations.
+Fair registration creates a correct QR using the bundled `qrcode` encoder. It encodes only an opaque random token, not Student ID or contacts. The candidate can download a complete ticket PNG or print; university fair Registration Tickets supports search, individual view/export and a bulk print sheet. Print all clears the search filter. University approval is required for fair registration. A selected university event accepts a matching token once in the local demonstration. Tickets are client-side prototype presentation artifacts, not secure credentials. They are consistent across roles in ONE browser only: another device/browser cannot see these registrations without a future shared backend. University changes cancel previous registrations.
 
 ## Build and verification commands
 
@@ -86,8 +87,9 @@ Fair registration creates a correct QR using the bundled `qrcode` encoder. It en
 npm run build
 npm run test:source
 npm run test:domain
-npm run test:dom
-npm run test:ux
+npm run test:trust
+npm run build:pages
+npm run test:pages
 npm run test:server
 ```
 

@@ -88,6 +88,7 @@ export class Fairs {
     date: ['', Validators.required],
     location: ['', Validators.required],
     description: ['', Validators.required],
+    capacity: [100, [Validators.min(1),Validators.max(100000)]],
   });
   constructor() {
     if (this.fair) this.form.patchValue(this.fair);

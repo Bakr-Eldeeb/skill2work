@@ -28,7 +28,7 @@ export class PassportData {
   );
   private readonly now = signal(Date.now());
   readonly entries = computed(() => {
-    const results = new Map(this.results().map((result) => [key(result.skill), result]));
+    const results = new Map(this.results().filter(r => r.review !== "Invalidated" && r.review !== "Pending").map((result) => [key(result.skill), result]));
     return this.holder().skills.map((skill): PassportSkill => {
       const result = results.get(key(skill.name));
       const date = skill.date ?? result?.date;

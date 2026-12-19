@@ -12,7 +12,7 @@ export function requiredCoverage(c: Candidate, j: Job) {
 }
 export function match(c: Candidate, j: Job): number | null {
   const must = j.skills.filter((r) => r.must);
-  if (!must.length || !requiredCoverage(c, j).assessed) return null;
+  if (!must.length || requiredCoverage(c, j).assessed !== must.length) return null;
   return must.reduce((n, r) => n + (evidence(c, r.name)?.score ?? 0), 0) / must.length;
 }
 export function overall(
@@ -31,7 +31,7 @@ export function eligible(c: Candidate, j: Job) {
     must.length > 0 &&
     must.every((r) => {
       const s = evidence(c, r.name);
-      return s?.score !== undefined && s.score >= (r.minimum ?? 0);
+      return s?.score !== undefined && s.score >= Math.max(60, r.minimum ?? 0);
     })
   );
 }

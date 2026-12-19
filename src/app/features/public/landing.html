@@ -74,7 +74,7 @@
       </div>
     </div>
     <figure class="passport-scene">
-      <img
+      <div class="passport-cutout"><img
         src="assets/landing/skill-passport.webp"
         fetchpriority="high"
         width="1536"
@@ -85,7 +85,7 @@
             'جواز مهارات بنفسجي بجوار صفحة نتائج التقييم'
           )
         "
-      />
+      /></div>
       <figcaption>
         <button
           (click)="previewOpen = !previewOpen"
@@ -103,7 +103,7 @@
       }
     </figure>
   </section>
-  <section id="how-it-works" class="journey" s2wReveal>
+  <section id="how-it-works" class="journey" >
     <h2>
       {{ l('From potential to', 'من الإمكانات إلى') }} <em>{{ l('opportunity', 'الفرص') }}</em>
     </h2>

@@ -5,7 +5,7 @@
       <h2 id="explain-match-title">{{ 'Explain my match' | t }}</h2>
       <p>
         {{
-          'Required Skill Evidence Score is the average evidence across all Must-Haves. Missing assessment contributes no evidence, not zero ability.'
+          'Required Skill Evidence Score is the average of all Must-Have scores once every required skill has evidence. Missing evidence is not zero ability.'
             | t
         }}
       </p>
@@ -67,7 +67,7 @@
                 <summary>{{ 'How this skill contributes' | t }}</summary>
                 <p>
                   {{ evidence(r)?.score ?? '—' }} ÷ {{ coverage().total }} =
-                  {{ points(r) | number: '1.0-2' }} {{ 'evidence points' | t }}
+                  {{ evidence(r)?.score === undefined ? '—' : (points(r) | number: '1.0-2') }} {{ 'evidence points' | t }}
                 </p>
                 @if (evidence(r)?.score === undefined) {
                   <p>{{ 'No assessed evidence is not a zero proficiency score.' | t }}</p>

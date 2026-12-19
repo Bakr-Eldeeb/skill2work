@@ -1,5 +1,6 @@
 @if (company; as c) {
   <s2w-header [title]="university ? 'University profile' : 'Company profile'" [subtitle]="c.name">
+    @if (readonly) {<a class="primary" routerLink="/candidate/messages" [queryParams]="{company:c.id}">{{ 'Message company' | t }}</a>}
     @if (!readonly && !editing) {
       <button class="primary" (click)="edit()">✎ {{ 'Edit profile' | t }}</button>
     }
