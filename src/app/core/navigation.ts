@@ -29,10 +29,11 @@ export const NAV: Record<Role, NavigationItem[]> = {
     item('dashboard', 'Dashboard', '◫'),
     item('fairs', 'Manage fairs', '⌂'),
     item('analytics', 'Analytics', '▥'),
-    item('verification','Student verification','✓'),
+
     item('profile', 'University profile', '○'),
   ],
-  admin: [item('companies', 'Company approvals', '▤'), item('universities', 'Universities', '⌂'), item('trust','Trust & security','◇')],
+  admin: [item('companies', 'Company approvals', '▤'), item('universities', 'Universities', '⌂'), item('trust','Trust & security','◇'), item('verification','Graduate registry','✓'), item('fairs','Manage fairs','⌂')],
+  staff:[item('dashboard','Event check-in','⌂')],
 };
 export const SECONDARY_NAV: Record<Role, NavigationItem[]> = {
   candidate: [
@@ -47,6 +48,7 @@ export const SECONDARY_NAV: Record<Role, NavigationItem[]> = {
   ],
   university: [item('settings', 'Settings', '⚙')],
   admin: [item('settings', 'Settings', '⚙')],
+  staff: [],
 };
 /** Explicit, task-oriented mobile destinations (never derived from desktop order by slice). */
 export const MOBILE_NAV: Record<Role, NavigationItem[]> = {
@@ -59,4 +61,5 @@ export const MOBILE_NAV: Record<Role, NavigationItem[]> = {
   company: NAV.company.slice(0, 4),
   university: NAV.university,
   admin: NAV.admin,
+  staff: NAV.staff,
 };

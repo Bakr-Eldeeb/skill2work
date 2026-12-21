@@ -21,7 +21,7 @@
             ],
             "styles": ["src/styles.css"],
             "outputPath": "dist/skill2work",
-            "allowedCommonJsDependencies": ["qrcode"]
+            "allowedCommonJsDependencies": ["qrcode","jsqr"]
           },
           "configurations": {
             "production": {

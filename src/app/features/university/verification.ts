@@ -1,33 +1,34 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { DemoRepository } from '../../core/store';
 import { Preferences } from '../../core/preferences';
-@Component({selector:'s2w-verification',imports:[FormsModule],template:`
+import { csvRows, toGraduateRecords, xlsxRows } from '../../core/graduate-import';
+@Component({selector:'s2w-verification',imports:[FormsModule,RouterLink],template:`
 <section class="card trust-panel">
-  <h1>{{l('University verification','التحقق الجامعي')}}</h1>
-  @if(candidate){
-    <p>{{l('Your university controls eligibility for its career fairs.','جامعتك هي التي تحدد أهليتك لحضور معارض التوظيف.')}}</p>
-    <p class="badge">{{s.candidate().affiliation?.status ?? l('Not verified','غير موثق')}}</p>
-    @if(s.candidate().affiliation?.status !== 'Verified'){
-      <form (ngSubmit)="request()"><label>{{l('Student ID','رقم الطالب')}}<input name="id" [(ngModel)]="student" required></label><label>{{l('University email','البريد الجامعي')}}<input name="email" [(ngModel)]="email" type="email" required></label><button class="primary">{{l('Request verification','طلب التحقق')}}</button></form>
-      <small>{{l('Demo: university staff manually confirm against their records. No email is sent.','نسخة تجريبية: الجامعة تراجع سجلاتها يدوياً. لا يتم إرسال بريد.')}}</small>
-    } @else {<p>{{s.candidate().affiliation?.studentId}} · {{l('Eligible for campus events','مؤهل للفعاليات الجامعية')}}</p>}
-    <p>{{s.candidate().affiliation?.reason}}</p>
-  } @else {
-    <p>{{l('Review only students affiliated with your institution. Verify the ID against your official records before approving.','راجع طلاب جامعتك فقط وتحقق من الرقم من السجل الرسمي قبل الموافقة.')}}</p>
-    <details class="spaced"><summary>{{l('Import university registry','استيراد سجل الجامعة')}}</summary><label>{{l('Paste CSV (studentId,email)','ألصق السجل بصيغة CSV')}}<textarea [(ngModel)]='csv' rows='5' placeholder='studentId,email'></textarea></label><button class='secondary' (click)='importRegistry()'>{{l('Save registry','حفظ السجل')}}</button><p>{{registryCount}} {{l('records in this university','سجل في هذه الجامعة')}}</p></details>
-    @for(c of rows;track c.id){<article class="entry-editor"><div class="row"><h3>{{c.name}}</h3><span class="badge">{{c.affiliation?.status}}</span></div><p>{{c.affiliation?.studentId}} · {{c.affiliation?.email}}</p><p>{{matched(c.affiliation?.studentId,c.affiliation?.email) ? l("Registry match","مطابق للسجل") : l("Manual verification required","يتطلب مراجعة يدوية")}}</p><label>{{l('Review reason / registry evidence','سبب القرار / دليل السجل')}}<input [(ngModel)]="reasons[c.id]" placeholder="Matched official registry"></label><div class="actions"><button class="secondary" (click)="review(c.id,'Verified')">{{l('Verify','توثيق')}}</button><button class="quiet" (click)="review(c.id,'Rejected')">{{l('Reject','رفض')}}</button><button class="quiet" (click)="review(c.id,'Revoked')">{{l('Revoke','إلغاء التوثيق')}}</button></div></article>}
-  }
-  @if(error){<p class="error" role="alert">{{error}}</p>}
+<h1>{{l(admin?'Graduate registry':'University verification',admin?'سجل الخريجين':'التحقق الجامعي')}}</h1>
+@if(admin){
+<p>{{l('Platform-admin workspace. Import synthetic university records only. Existing IDs are updated and new IDs are added.','مساحة إدارة المنصة. استخدم بيانات خريجين وهمية فقط. يتم تحديث الأرقام الموجودة وإضافة الجديدة.')}}</p>
+<label>{{l('University','الجامعة')}}<select [(ngModel)]="university">@for(u of s.state().universities;track u.id){<option [value]="u.id">{{u.name}}</option>}</select></label>
+<label>{{l('CSV or Excel (.xlsx)','ملف CSV أو Excel')}}<input type="file" accept=".csv,.xlsx" (change)="load($event)"></label>
+<label>{{l('Or paste CSV','أو ألصق CSV')}}<textarea [(ngModel)]="csv" rows="5" placeholder="name,id,graduationYear,faculty,department"></textarea></label>
+<button class="primary" (click)="saveCsv()">{{l('Import records','استيراد السجلات')}}</button>
+<p>{{count}} {{l('records in selected university','سجل في الجامعة المختارة')}}</p>
+<a class="secondary" href="assets/graduate-registry-sample.csv" download>{{l('Download sample CSV','تنزيل نموذج CSV')}}</a> <a class="secondary" href="assets/graduate-registry-sample.xlsx" download>Excel template</a>
+} @else if(s.user()?.role==='candidate'){
+<p class="badge">{{s.candidate().affiliation?.status??l('Not verified','غير موثق')}}</p>
+<p>{{l('Register for an event using your physical university ID or match the graduate registry to receive a digital ticket. Identity is verified at the gate.','سجل في الفعالية بالكارنيه الأصلي أو طابق بيانات الخريجين للحصول على تذكرة رقمية. يتم التحقق من الهوية عند البوابة.')}}</p>
+@if(s.candidate().affiliation?.source){<p>{{s.candidate().affiliation?.studentId}} · {{s.candidate().affiliation?.reason}}</p>}
+<a class="primary" routerLink="/candidate/fairs">{{l('Career fairs','معارض التوظيف')}}</a>
+} @else {<p>{{l('Graduate records and admissions are managed by platform staff.','تدير المنصة سجلات الخريجين وتصاريح الدخول.')}}</p>}
+@if(message){<p class="success" role="status">{{message}}</p>} @if(error){<p class="error" role="alert">{{error}}</p>}
 </section>`})
-export class Verification {
- s=inject(DemoRepository); p=inject(Preferences); csv=''; student=''; email=''; error=''; reasons:Record<string,string>={};
+export class Verification{
+ s=inject(DemoRepository);p=inject(Preferences);university='u1';csv='';error='';message='';
+ get admin(){return this.s.user()?.role==='admin';}
+ get count(){return (this.s.state().graduateRegistry??[]).filter(r=>r.universityId===this.university).length;}
  l(en:string,ar:string){return this.p.language()==='ar'?ar:en;}
- get registryCount(){return (this.s.state().studentRegistry??[]).filter(r=>r.universityId===this.s.user()?.entityId).length;}
- matched(id?:string,email?:string){return (this.s.state().studentRegistry??[]).some(r=>r.universityId===this.s.user()?.entityId&&r.studentId===id&&r.email===email?.toLowerCase());}
- importRegistry(){try{this.s.importRegistry(this.csv);this.error='';this.csv='';}catch(e){this.error=(e as Error).message;}}
- get candidate(){return this.s.user()?.role==='candidate';}
- get rows(){return this.s.state().candidates.filter(c=>c.universityId===this.s.user()?.entityId&&c.affiliation).sort((a,b)=>Number(b.affiliation?.status==='Pending')-Number(a.affiliation?.status==='Pending'));}
- request(){try{this.s.requestAffiliation(this.student,this.email);this.error='';}catch(e){this.error=(e as Error).message;}}
- review(id:string,status:'Verified'|'Rejected'|'Revoked'){try{this.s.reviewAffiliation(id,status,this.reasons[id]??'');this.error='';}catch(e){this.error=(e as Error).message;}}
+ save(rows:string[][],university=this.university){this.s.importGraduates(university,toGraduateRecords(rows,university));this.error='';this.message='Records imported successfully.';this.csv='';}
+ saveCsv(){try{this.save(csvRows(this.csv));}catch(e){this.error=(e as Error).message;this.message='';}}
+ async load(event:Event){const input=event.target as HTMLInputElement,file=input.files?.[0],university=this.university;if(!file)return;try{if(file.size>5*1024*1024)throw Error('File exceeds 5 MB.');if(!/\.(csv|xlsx)$/i.test(file.name))throw Error('Use CSV or XLSX.');this.save(file.name.toLowerCase().endsWith('.xlsx')?await xlsxRows(await file.arrayBuffer()):csvRows(await file.text()),university);}catch(e){this.error=(e as Error).message;this.message='';}finally{input.value='';}}
 }

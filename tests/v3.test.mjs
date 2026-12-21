@@ -37,8 +37,8 @@ test('Company Showcase uses fictional identity, real published jobs and derives 
   const a = await app('/candidate/companies/co1', 'candidate', { state: d });
   try {
     assert.match(main(a), /Company profile/);
-    assert.match(main(a), /Nile Pixel Studio/);
-    assert.equal(a.w.document.querySelectorAll('#organization-openings s2w-job-card').length, 1);
+    assert.match(main(a), /Valeo Egypt/);
+    assert.equal(a.w.document.querySelectorAll('#organization-openings s2w-job-card').length, 3);
     assert.doesNotMatch(main(a), /Hidden Draft|SecretSkill/);
     assert.match(main(a), /Angular/);
     await click(a, 'Explore jobs', a.w.document.querySelector('.organization-hero'));
@@ -190,13 +190,13 @@ test('Career Fair Experience presents university/date/company/jobs and does not 
   const a = await app('/candidate/fairs/f1?tab=registrations', 'candidate');
   try {
     assert.match(text(a.w.document.querySelector('.fair-hero')), /Egyptian Chinese University/);
-    assert.match(text(a.w.document.querySelector('.fair-hero')), /ECU Skills to Careers Fair/);
-    assert.match(main(a), /Student ID/);
+    assert.match(text(a.w.document.querySelector('.fair-hero')), /ECU Career Fair 2027/);
+    assert.match(main(a), /University ID/);
     assert.ok(a.w.document.querySelector('.event-date-art'));
-    assert.equal(a.w.document.querySelectorAll('.fair-company').length, 1);
-    assert.equal(a.w.document.querySelectorAll('s2w-job-card').length, 1);
+    assert.equal(a.w.document.querySelectorAll('.fair-company').length, 4);
+    assert.equal(a.w.document.querySelectorAll('s2w-job-card').length, 9);
     assert.doesNotMatch(text(a.w.document.querySelector('.view-switch')), /Registrations/);
-    await fill(a, 'Student ID', 'ECU-V3-DEMO');
+    await fill(a, 'University ID', 'ECU-V3-DEMO');
     await click(a, 'Register');
     assert.match(text(a.w.document.querySelector('.fair-hero')), /Registered/);
     await go(a, '/candidate/fairs/f2');
@@ -224,7 +224,7 @@ test('Smart empty states have one relevant action for applications, skills, sear
     await fill(a, 'Search jobs', 'no-such-job');
     assert.equal(a.w.document.querySelectorAll('.empty-action button').length, 1);
     await click(a, 'Clear filters');
-    assert.equal(a.w.document.querySelectorAll('s2w-job-card').length, 9);
+    assert.equal(a.w.document.querySelectorAll('s2w-job-card').length, 14);
     await login(a, 'admin');
     assert.match(main(a), /All caught up/);
     assert.equal(a.w.document.querySelectorAll('.empty-action button').length, 1);

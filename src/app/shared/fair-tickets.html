@@ -1,84 +1,33 @@
 <section class="ticket-workspace" aria-labelledby="tickets-title">
-  <div class="row">
-    <div>
-      <p class="eyebrow">{{ (university ? 'University fair' : 'Your registration') | t }}</p>
-      <h2 id="tickets-title" tabindex="-1">
-        {{ (university ? 'Registration Tickets' : 'My Fair Ticket') | t }}
-      </h2>
-    </div>
-    @if (university && rows.length) {
-      <button class="primary" (click)="printAll()">{{ 'Print all tickets' | t }}</button>
-    }
-  </div>
-  @if (university) {
-    <form class="card" (ngSubmit)="checkIn()"><h3>Event check-in</h3><label>Scan result / ticket payload<input name="payload" [(ngModel)]="payload" required placeholder="Paste event-specific ticket payload"></label><button class="primary">Validate entry</button></form>
-    <div class="filters">
-      <label class="ticket-search"
-        >{{ 'Search registered students' | t
-        }}<input
-          [(ngModel)]="search"
-          (ngModelChange)="selected = ''"
-          placeholder="Name / Student ID / Registration ID"
-      /></label>
-      <label
-        >{{ 'Search field' | t
-        }}<select
-          [(ngModel)]="searchBy"
-          (ngModelChange)="selected = ''"
-          aria-label="Ticket search field"
-        >
-          <option value="all">{{ 'All fields' | t }}</option>
-          <option value="name">{{ 'Name' | t }}</option>
-          <option value="student">{{ 'Student ID' | t }}</option>
-          <option value="registration">{{ 'Registration ID' | t }}</option>
-        </select></label
-      >
+  <h2 id="tickets-title" tabindex="-1">{{(staff?'Event check-in':admin||university?'Fair registrations':'My fair registration')|t}}</h2>
+  @if(staff){
+    <form class="card fields" (ngSubmit)="checkIn()">
+      <label>{{ 'Entry method' | t }}<select name="method" [(ngModel)]="method" (ngModelChange)="payload='';confirmed=false;success=''"><option value="digital">{{ 'Digital ticket' | t }}</option><option value="physical">{{ 'Physical university card' | t }}</option></select></label>
+      <label>{{(method==='digital'?'Scan result / ticket payload':'University ID') | t}}<input name="payload" [(ngModel)]="payload" required [placeholder]="method==='digital'?'Scan QR or paste payload':'ID from original card'"></label>
+      @if(method==='digital'){<label>{{ 'Scan QR image' | t }}<input type="file" accept="image/*" (change)="scanImage($event)"></label>}
+      <label>{{ 'Full name on original identity document' | t }}<input name="observedName" [(ngModel)]="observedName" required></label>
+      <label class="check full"><input type="checkbox" name="confirmed" [(ngModel)]="confirmed" required> I inspected the original identity document, confirmed the person and (for physical entry) university card and eligibility category.</label>
+      <button class="primary" [disabled]="!confirmed">{{ 'Validate entry' | t }}</button>
+      @if(success){<p class="success" role="status">{{success}}</p>}
+    </form>
+  }
+  @if(admin||university||staff){
+    <div class="filters"><label>{{ 'Search registrations' | t }}<input [(ngModel)]="search" placeholder="Name / University ID / Registration ID"></label></div>
+    <div class="table-wrap card"><table><thead><tr><th>Name</th><th>University ID</th><th>Method</th><th>Category</th><th>Status</th>@if(admin){<th>Action</th>}</tr></thead><tbody>
+    @for(r of visible;track r.id){<tr><td>{{r.officialName||s.candidate(r.candidateId).name}}</td><td>{{r.studentId}}</td><td>{{r.method||'Legacy'}}</td><td>{{r.category||'—'}}</td><td>{{r.cancelledAt?'Cancelled':r.checkedInAt?'Checked in':'Registered'}}</td>@if(admin){<td><button class="secondary" [disabled]="!!r.cancelledAt||!!r.checkedInAt" (click)="cancel(r)">{{ 'Cancel registration' | t }}</button></td>}</tr>}
+    </tbody></table>@if(!visible.length){<p class="muted">No registrations yet.</p>}</div>
+  } @else {
+    <div class="ticket-sheet">
+      @for(r of visible;track r.id){
+        <article class="fair-ticket" [attr.data-ticket]="r.id">
+          <div class="ticket-main"><img class="ticket-brand" src="assets/skill2work-logo-light.svg" alt="Skill2Work"><p class="eyebrow">{{universityName}}</p><h3>{{fair.name}}</h3><p>{{fair.date | date:'medium'}} – {{fair.endsAt | date:'medium'}}</p><h4>{{r.officialName||s.candidate(r.candidateId).name}}</h4><p>Registration ID: {{r.id}}</p><strong>{{r.cancelledAt?'Cancelled':r.checkedInAt?'Used · entry recorded':r.method==='physical'?'Registered · bring original university card':'One entry only · identity check at gate'}}</strong></div>
+          @if(r.method==='digital'&&!r.cancelledAt&&!r.checkedInAt){
+          <div class="ticket-code"><img [src]="qr(r)" alt="Registration ticket QR code" width="200" height="200"><details><summary>Demo scan payload</summary><input readonly [value]="code(r)" aria-label="Ticket payload"></details></div>
+          <div class="actions ticket-actions"><button class="secondary" (click)="download(r)">{{ 'Download PNG' | t }}</button><button class="quiet" (click)="printOne(r)">{{ 'Print ticket' | t }}</button></div>
+          } @else if(r.method==='physical'&&!r.cancelledAt&&!r.checkedInAt){<p class="notice">No digital ticket issued. Present the physical university ID at check-in.</p>}
+        </article>
+      } @empty {<s2w-empty text="No fair registrations yet." />}
     </div>
   }
-  <p class="small muted">
-    {{
-      'Tickets are available in this browser. See Technology for prototype ticket information.' | t
-    }}
-  </p>
-  <div class="ticket-sheet">
-    @for (r of visible; track r.id) {
-      <article class="fair-ticket" [attr.data-ticket]="r.id">
-        <div class="ticket-main">
-          <img class="ticket-brand" src="assets/skill2work-logo-light.svg" alt="Skill2Work" />
-          <p class="eyebrow">{{ universityName }}</p>
-          <h3>{{ fair.name }}</h3>
-          <p>{{ fair.date | date: 'medium' }} · {{ fair.location }}</p>
-          <h4>{{ s.candidate(r.candidateId).name }}</h4>
-          <p>{{ 'Registration ID' | t }}: {{ r.id }}</p>
-          <p>{{ 'Student ID' | t }}: {{ r.studentId }}</p>
-          <strong>{{ r.checkedInAt ? 'Used · entry recorded' : 'Valid · one entry only' }}</strong>
-        </div>
-        <div class="ticket-code">
-          @if(!r.checkedInAt){<img [src]="qr(r)" alt="Registration ticket QR code" width="200" height="200" /><details><summary>Demo scan payload</summary><input readonly [value]="code(r)" aria-label="Ticket payload"></details>} @else {<h3>✓ Checked in</h3>}
-        </div>
-        <div class="actions ticket-actions">
-          <button class="secondary" [disabled]="!!r.checkedInAt" (click)="download(r)">{{ 'Download PNG' | t }}</button><button
-            class="quiet"
-            (click)="printOne(r)"
-          >
-            {{ 'Print ticket' | t }}
-          </button>
-          @if (university) {
-            <button class="text-link" (click)="selected = selected ? '' : r.id">
-              {{ (selected ? 'View all tickets' : 'View ticket') | t }}
-            </button>
-          }
-        </div>
-      </article>
-    } @empty {
-      <s2w-empty [text]="search ? 'No matching results.' : 'No fair registrations yet.'">
-        @if (search) {
-          <button class="secondary" (click)="search = ''">{{ 'Clear filters' | t }}</button>
-        }
-      </s2w-empty>
-    }
-  </div>
-  @if (error) {
-    <p class="error" role="alert">{{ error | t }}</p>
-  }
+  @if(error){<p class="error" role="alert">{{error}}</p>}
 </section>

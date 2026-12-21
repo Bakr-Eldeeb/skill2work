@@ -1,6 +1,6 @@
 /* Public asset cache only. Never cache HTML, API calls, credentials, or user records. */
 const PREFIX = 'skill2work-static-' + new URL(self.registration.scope).pathname + '-';
-const NAME = PREFIX + '20261219-portfolio-inbox-v1';
+const NAME = PREFIX + '20261221-fair-access-v3';
 const BASE = new URL(self.registration.scope);
 const MAX = 90;
 const allowed = (url) => {

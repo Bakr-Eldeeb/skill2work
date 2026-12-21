@@ -1,6 +1,6 @@
 @if (company; as c) {
   <s2w-header [title]="university ? 'University profile' : 'Company profile'" [subtitle]="c.name">
-    @if (readonly) {<a class="primary" routerLink="/candidate/messages" [queryParams]="{company:c.id}">{{ 'Message company' | t }}</a>}
+    @if (readonly && !university) {<a class="primary" routerLink="/candidate/messages" [queryParams]="{company:c.id}">{{ 'Message company' | t }}</a>}
     @if (!readonly && !editing) {
       <button class="primary" (click)="edit()">✎ {{ 'Edit profile' | t }}</button>
     }
@@ -96,7 +96,7 @@
           }
         </div>
         @if (readonly) {
-          <button class="primary" (click)="explore()">{{ 'Explore jobs' | t }} ↗</button>
+          <button class="primary" (click)="explore()">{{ (university?'Career fairs':'Explore jobs') | t }} ↗</button>
         }
       </div>
     </article>
@@ -124,8 +124,8 @@
               </article>
             } @empty {
               <s2w-empty text="No upcoming fairs"
-                ><a class="secondary" routerLink="/university/fairs/new">{{
-                  'Create fair' | t
+                ><a class="secondary" routerLink="/university/fairs">{{
+                  'Career fairs' | t
                 }}</a></s2w-empty
               >
             }

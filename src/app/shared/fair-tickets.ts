@@ -1,10 +1,11 @@
+import jsQR from 'jsqr';
 import { Component, Input, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
+import { TranslatePipe } from '../core/preferences';
 import QRCode from 'qrcode';
 import { DemoRepository } from '../core/store';
 import { Fair, FairRegistration } from '../core/models';
-import { TranslatePipe } from '../core/preferences';
 import { EmptyState } from './ui';
 import { ticketPayload, ticketSvg } from '../core/tickets';
 @Component({
@@ -17,7 +18,24 @@ export class FairTickets {
   s = inject(DemoRepository);
   search = '';
   payload = "";
-  checkIn(){try{this.s.checkIn(this.fair.id,this.payload);this.error="";this.payload="";this.s.notify("Entry recorded.");}catch(e){this.error=(e as Error).message;}}
+  method:'physical'|'digital'='digital';
+  observedName='';confirmed=false;success='';
+  get staff(){return this.s.user()?.role==='staff'&&this.s.user()?.entityId===this.fair.id;}
+  get admin(){return this.s.user()?.role==='admin';}
+  checkIn(){try{this.s.checkIn(this.fair.id,this.method,this.payload,this.observedName,this.confirmed);this.error="";this.payload="";this.observedName="";this.confirmed=false;this.success="Entry recorded.";this.s.notify("Entry recorded.");}catch(e){this.success='';this.error=(e as Error).message;}}
+  cancel(r:FairRegistration){try{this.s.cancelRegistration(r.id);this.error='';}catch(e){this.error=(e as Error).message;}}
+  async scanImage(e:Event){
+    const file=(e.target as HTMLInputElement).files?.[0];if(!file)return;
+    try{
+      if(file.size>5*1024*1024)throw Error('Image exceeds 5 MB.');
+      const bitmap=await createImageBitmap(file);try{
+        const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+        const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');if(!ctx)throw Error('Image scanning unavailable.');
+        ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);const img=ctx.getImageData(0,0,canvas.width,canvas.height);const code=jsQR(img.data,img.width,img.height);if(!code)throw Error('No QR code found.');this.payload=code.data;this.error='';
+      }finally{bitmap.close();}
+
+    }catch(e){this.error=(e as Error).message;}
+  }
   code(r:FairRegistration){return ticketPayload(r);}
   searchBy = 'all';
   selected = '';
@@ -28,9 +46,9 @@ export class FairTickets {
   }
   get allowed() {
     const u = this.s.user();
-    return this.university
+    return this.admin || this.staff || (this.university
       ? u?.entityId === this.fair.universityId
-      : u?.role === 'candidate' && this.s.candidate()?.universityId === this.fair.universityId;
+      : u?.role === 'candidate' && this.s.candidate()?.universityId === this.fair.universityId);
   }
   get rows() {
     return !this.allowed
@@ -40,7 +58,7 @@ export class FairTickets {
           .registrations.filter(
             (r) =>
               r.fairId === this.fair.id &&
-              (this.university || r.candidateId === this.s.user()?.entityId),
+              (this.admin || this.staff || this.university || r.candidateId === this.s.user()?.entityId),
           );
   }
   get visible() {
@@ -69,7 +87,7 @@ export class FairTickets {
     return this.cache.get(r.ticketToken!)!;
   }
   async download(r: FairRegistration) {
-    if (!this.rows.some((x) => x.id === r.id)) return;
+    if (this.s.user()?.role!=='candidate'||r.method!=='digital'||r.cancelledAt||r.checkedInAt||!this.rows.some((x) => x.id === r.id)) return;
     try {
       const canvas = document.createElement('canvas');
       canvas.width = 1200;
@@ -88,9 +106,8 @@ export class FairTickets {
         this.universityName ?? '',
         new Date(this.fair.date).toLocaleString(),
         this.fair.location,
-        this.s.candidate(r.candidateId).name ?? '',
+        r.officialName ?? this.s.candidate(r.candidateId).name ?? '',
         'Registration: ' + r.id,
-        'Student ID: ' + r.studentId,
         'Single-use event ticket',
       ].forEach((line, i) => ctx.fillText(line, 40, 140 + i * 60, 750));
       const qr = QRCode.create(ticketPayload(r), { errorCorrectionLevel: 'M' });

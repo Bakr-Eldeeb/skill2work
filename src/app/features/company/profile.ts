@@ -39,7 +39,7 @@ export class CompanyProfile {
     return this.s.user()?.role === 'candidate';
   }
   get company() {
-    const id = this.readonly ? this.params()?.get('id') : this.s.user()?.entityId;
+    const id = this.s.user()?.role==='candidate' ? this.params()?.get('id') : this.s.user()?.entityId;
     return (
       this.university
         ? this.s.state().universities.find((u) => u.id === id)
@@ -55,7 +55,7 @@ export class CompanyProfile {
     return this.s
       .state()
       .fairs.filter(
-        (f) => f.universityId === this.company?.id && new Date(f.date).getTime() >= Date.now(),
+        (f) => f.universityId === this.company?.id && new Date(f.endsAt??f.date).getTime() >= Date.now(),
       );
   }
   edit() {

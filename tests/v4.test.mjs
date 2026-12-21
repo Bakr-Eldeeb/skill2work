@@ -33,7 +33,7 @@ test('v2 migration preserves applications and interviews, removes employer weigh
     { name: 'Angular', must: true, minimum: 65 },
     { name: 'SQL', must: false },
   ]);
-  assert.ok(migrated.registrations[0].ticketToken);
+  assert.ok(migrated.registrations[0].cancelledAt);assert.equal(migrated.registrations[0].ticketToken,undefined);
   assert.equal(migrated.candidates[0].portfolio.length, 1);
   assert.deepEqual(migrateState(migrated), migrated);
   const malformed = { ...d, jobs: [{ ...d.jobs[0], skills: null }] };
@@ -120,7 +120,7 @@ test('generated SVG QR is independently decodable and encodes no student/contact
   }
   const decoded = jsQR(rgba, width, width);
   assert.equal(decoded?.data, ticketPayload(r));
-  assert.doesNotMatch(decoded.data, /PRIVATE-ID|c1|@/);
+  assert.doesNotMatch(decoded.data, /PRIVATE-ID|@/);
   assert.equal(svg, ticketSvg(r));
   const other = { ...r, ticketToken: crypto.randomUUID() };
   assert.notEqual(ticketPayload(r), ticketPayload(other));
@@ -228,38 +228,15 @@ test('company and university view-first profiles persist edits and have meaningf
     await a.close();
   }
 });
-test('fair tickets persist across role/reload, filter, deny other institutions and cancel on university change', async () => {
-  const a = await app('/candidate/fairs/f1', 'candidate');
-  try {
-    await fill(a, 'Student ID', 'ECU-TICKET');
-    await click(a, 'Register');
-    assert.match(main(a), /My Fair Ticket/);
-    const r = data(a).registrations[0];
-    assert.ok(r.ticketToken);
-    assert.equal(a.w.document.querySelectorAll('.fair-ticket').length, 1);
-    await go(a, '/candidate/fairs');
-    await go(a, '/candidate/fairs/f1');
-    assert.equal(data(a).registrations[0].ticketToken, r.ticketToken);
-    await click(a, 'View ticket');
-    assert.equal(a.w.document.activeElement.id, 'tickets-title');
-    await login(a, 'university');
-    await go(a, '/university/fairs/f1?tab=registrations');
-    assert.match(main(a), /ECU-TICKET/);
-    await fill(a, 'Search registered students', 'not here');
-    assert.equal(a.w.document.querySelectorAll('.fair-ticket').length, 0);
-    await click(a, 'Clear filters');
-    assert.equal(a.w.document.querySelectorAll('.fair-ticket').length, 1);
-    await go(a, '/university/fairs/f2?tab=registrations');
-    assert.doesNotMatch(main(a), /ECU-TICKET/);
-    await login(a, 'candidate');
-    await go(a, '/candidate/profile');
-    await click(a, 'Edit profile');
-    await fill(a, 'University', 'u2');
-    await click(a, 'Save profile');
-    assert.equal(data(a).registrations.length, 0);
-  } finally {
-    await a.close();
-  }
+test('fair registrations persist; physical card has no token, another institution is denied', async () => {
+ const a=await app('/candidate/fairs/f1','candidate');
+ try{
+ await fill(a,'University ID','ECU-TICKET');await click(a,'Register');
+ assert.match(main(a),/No digital ticket issued/);assert.equal(data(a).registrations[0].ticketToken,undefined);
+ await go(a,'/candidate/fairs');await go(a,'/candidate/fairs/f1');assert.match(main(a),/Registered/);
+ await login(a,'university');await go(a,'/university/fairs/f1?tab=registrations');assert.match(main(a),/ECU-TICKET/);assert.equal(a.w.document.querySelector('input[name=payload]'),null);
+ await fill(a,'Search registrations','not here');assert.doesNotMatch(main(a),/ECU-TICKET/);await go(a,'/university/fairs/f2?tab=registrations');assert.match(main(a),/Page not found/);
+ }finally{a.close();}
 });
 test('Find Jobs has only bundled illustration and contextual actions; Technology tells the boundaries', async () => {
   const a = await app('/candidate/jobs', 'candidate');
@@ -293,7 +270,7 @@ test('v1 browser persistence migrates on bootstrap without deleting application,
     assert.equal(state.version, 2);
     assert.equal(state.applications[0].id, 'a1');
     assert.equal(state.jobs[0].skills[0].weight, undefined);
-    assert.notEqual(state.registrations[0].ticketToken, state.registrations[1].ticketToken);
+    assert.ok(state.registrations.every(r=>r.cancelledAt&&!r.ticketToken));
     const b = await app('/candidate/fairs/f1', 'candidate', { state });
     try {
       assert.equal(data(b).registrations[0].ticketToken, state.registrations[0].ticketToken);

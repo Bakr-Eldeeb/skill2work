@@ -1,7 +1,10 @@
-@if (editing) {
+@if (staff) {
+  @if(fair; as f){<s2w-header [title]="f.name" [subtitle]="l('Assigned event · check-in only','الفعالية المخصصة · تسجيل الدخول فقط')" /><s2w-fair-tickets [fair]="f" />} @else {<s2w-empty text="No assigned event." />}
+} @else if (editing) {
   <s2w-header [title]="id ? 'Edit fair' : 'Create fair'" />
   <form class="card editor" [formGroup]="form" (ngSubmit)="save()">
     <div class="fields">
+<label>University<select formControlName="universityId">@for(u of s.state().universities;track u.id){<option [value]="u.id">{{u.name}}</option>}</select></label><label>End date and time<input type="datetime-local" formControlName="endsAt" required></label><label>Eligible categories<select formControlName="eligibility"><option value="both">Students and graduates</option><option value="students">Students only</option><option value="graduates">Graduates only</option></select></label>
       <label class="full">{{ 'Fair name' | t }}<input formControlName="name" required /></label
       ><label
         >{{ 'Date and time' | t
@@ -24,18 +27,18 @@
         <p class="eyebrow">{{ universityName(f.universityId) }}</p>
         <s2w-header [title]="f.name" eyebrow="Career fair" [subtitle]="f.location"
           ><ng-container>
-            @if (role === 'university') {
+            @if (manager) {
               <a class="primary" [routerLink]="[base, f.id, 'edit']">{{ 'Edit fair' | t }}</a>
             }
           </ng-container></s2w-header
         >
         <p class="fair-hero-date">
-          {{ f.date | date: 'EEEE, d MMMM y' }} · {{ f.date | date: 'shortTime' }}
+          {{ f.date | date: 'medium' }} – {{ f.endsAt | date: 'medium' }}
         </p>
         <p class="fair-hero-message">{{ 'Good conversations can open new doors.' | t }}</p>
         @if (role === 'candidate' && registered(f.id)) {
           <span class="badge mint">✓ {{ 'Registered' | t }}</span
-          ><button class="secondary" (click)="showTicket()">{{ 'View ticket' | t }}</button>
+          ><button class="secondary" (click)="showTicket()">{{registration?.method==='physical'?l('View registration','عرض التسجيل'):('View ticket' | t)}}</button>
         }
       </div>
       <div class="event-date-art" aria-hidden="true">
@@ -66,6 +69,8 @@
     }
     @if (tab === 'overview') {
       <p class="detail-text">{{ f.description }}</p>
+      @if(manager){<p class="notice">Assigned demo staff login: {{staffEmail(f.id)}} · Demo123! (check-in only)</p>}
+      <p class="muted">Eligibility: {{f.eligibility||"both"}}</p>
       @if (error) {
         <p class="error" role="alert">{{ error | t }}</p>
       }
@@ -74,15 +79,21 @@
           @if (registered(f.id)) {
             <div class="success">✓ {{ 'Registered' | t }}</div>
           } @else {
-            @if(s.candidate().affiliation?.status !== "Verified"){<p>University approval required before registration.</p><a class="primary" routerLink="/candidate/verification">Request verification</a>} @else {<form (ngSubmit)="register(f.id)">
-              <label
-                >{{ 'Student ID' | t
-                }}<input name="studentId" [(ngModel)]="studentIds[f.id]" required /></label
-              ><span class="form-help">{{
-                'Use the student ID approved by your university.' | t
-              }}</span
-              ><button class="primary">{{ 'Register' | t }}</button>
-            </form>}
+            <h2>{{l('Choose your entry method','اختر طريقة الدخول')}}</h2>
+            <form (ngSubmit)="register(f.id)" class="fields">
+              <label class="full">{{l('Entry method','طريقة الدخول')}}<select name="method" [(ngModel)]="entry.method"><option value="physical">{{l('I have my physical university ID','معي كارنيه الجامعة الأصلي')}}</option><option value="digital">{{l('I do not have my university ID','ليس معي كارنيه الجامعة')}}</option></select></label>
+              <label>{{l('Category','الفئة')}}<select name="category" [(ngModel)]="entry.category"><option value="student">{{l('Current student','طالب حالي')}}</option><option value="graduate">{{l('Graduate','خريج')}}</option></select></label>
+              @if(entry.method==='digital' && entry.category==='student'){<p class="notice full">{{l('Current students must present their physical university ID. Digital tickets are for graduates only.','يجب على الطلاب الحاليين تقديم الكارنيه الأصلي. التذاكر الرقمية متاحة للخريجين فقط.')}}</p>}
+              <label>{{l('Full name (as on university record)','الاسم الكامل كما في سجل الجامعة')}}<input name="name" [(ngModel)]="entry.name" required></label>
+              <label>{{l('University ID','الرقم الجامعي')}}<input name="studentId" [(ngModel)]="entry.studentId" required></label>
+              @if(entry.method==='digital'){
+               <label>{{l('Graduation year','سنة التخرج')}}<input type="number" name="year" [(ngModel)]="entry.graduationYear" required></label>
+               <label>{{l('Faculty','الكلية')}}<input name="faculty" [(ngModel)]="entry.faculty" required></label>
+               <label>{{l('Department','القسم')}}<input name="department" [(ngModel)]="entry.department" required></label>
+               <p class="muted full">{{l('Enter your details in English. Bring an original identity document to the event.','أدخل البيانات بالإنجليزية وأحضر إثبات هوية أصلي عند الدخول.')}}</p>
+              } @else {<p class="muted full">{{l('No QR ticket is issued. Bring your original university card for staff verification.','لن تصدر تذكرة QR. أحضر كارنيه الجامعة الأصلي للتحقق عند البوابة.')}}</p>}
+              <button class="primary" [disabled]="entry.method==='digital'&&entry.category==='student'">{{l('Register','التسجيل')}}</button>
+            </form>
           }
         </section>
       }
@@ -111,7 +122,7 @@
         ><span
           ><strong>{{ jobs(f).length }}</strong> {{ 'Linked jobs' | t }}</span
         >
-        @if (role === 'university') {
+        @if (manager) {
           <span
             ><strong>{{ registrations(f.id) }}</strong> {{ 'Registrations' | t }}</span
           ><span
@@ -144,7 +155,7 @@
       </div>
     }
     @if (
-      (role === 'university' && tab === 'registrations') ||
+      (universityView && tab === 'registrations') ||
       (role === 'candidate' && registered(f.id))
     ) {
       <s2w-fair-tickets [fair]="f" />
@@ -188,13 +199,13 @@
     [title]="role === 'candidate' ? 'Your university fairs' : 'Career fairs'"
     subtitle="Connect your campus to opportunity."
   >
-    @if (role === 'university') {
+    @if (manager) {
       <a class="primary" [routerLink]="base + '/new'">+ {{ 'Create fair' | t }}</a>
     }
   </s2w-header>
   @if (role === 'candidate') {
     <p class="notice">
-      {{ 'University verification is required to receive an event ticket.' | t }}
+      {{l('Register with your physical university ID, or request a graduate digital ticket.','سجل بالكارنيه الأصلي أو اطلب تذكرة رقمية للخريجين.')}}
     </p>
   }
   <div class="grid spaced">
@@ -223,8 +234,8 @@
       >
         @if (role === 'candidate') {
           <a class="secondary" routerLink="/candidate/jobs">{{ 'Explore jobs' | t }}</a>
-        } @else if (role === 'university') {
-          <a class="secondary" routerLink="/university/fairs/new">{{ 'Create fair' | t }}</a>
+        } @else if (manager) {
+          <a class="secondary" routerLink="/admin/fairs/new">{{ 'Create fair' | t }}</a>
         } @else {
           <a class="secondary" routerLink="/company/jobs">{{ 'Review published jobs' | t }}</a>
         }

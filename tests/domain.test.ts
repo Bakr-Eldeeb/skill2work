@@ -14,7 +14,7 @@ test('coherent seed counts, demo accounts and simulated evidence', () => {
   assert.deepEqual(bakr.skills.filter((s) => s.score === undefined).map((s) => s.name), ['Supabase', 'Firebase']);
   assert.equal(d.results.filter((r) => r.candidateId === bakr.id && r.simulated).length, 10);
   assert.ok(d.users.some((u) => u.email === 'bakr@skill2work.demo' && u.entityId === bakr.id));
-  assert.ok(d.fairs.every((f) => Date.parse(f.date) > Date.now()));
+  assert.ok(d.fairs.every((f) => Date.parse(f.endsAt??f.date) > Date.now()));
   assert.equal(new Set(d.candidates.map((c) => c.id)).size, d.candidates.length);
   for (const j of d.jobs) assert.deepEqual(jobErrors(j.skills), []);
 });

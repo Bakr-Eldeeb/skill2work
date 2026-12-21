@@ -1,3 +1,4 @@
+import type { EntryInput } from './fair-access';
 import { InjectionToken, Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -20,7 +21,7 @@ export interface LoginResponse {
 }
 export interface AssessmentStartRequest {
   skillNames: string[];
-  difficulty: 'Easy' | 'Medium' | 'Hard';
+  // Server selects the standardized blueprint.
 }
 export interface AssessmentStartResponse {
   attemptId: string;
@@ -67,7 +68,6 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   providedIn: 'root',
   factory: () => '/api',
 });
-/** Optional future adapter. Demo UI never calls it. Auth/authorization must be implemented server-side. */
 @Injectable({ providedIn: 'root' })
 export class AspNetApiClient {
   private http = inject(HttpClient);
@@ -93,6 +93,10 @@ export class AspNetApiClient {
       body,
     );
   }
+  registerFair(fairId:string,body:EntryInput){return this.http.post<TicketResponse>(this.base+'/fairs/'+encodeURIComponent(fairId)+'/registrations',body);}
+  checkIn(fairId:string,body:{method:'physical'|'digital';value:string;observedName:string;confirmed:boolean}){return this.http.post<{checkedInAt:string}>(this.base+'/fairs/'+encodeURIComponent(fairId)+'/check-in',body);}
+  cancelRegistration(fairId:string,registrationId:string){return this.http.post<void>(this.base+'/fairs/'+encodeURIComponent(fairId)+'/registrations/'+encodeURIComponent(registrationId)+'/cancel',{});}
+  importGraduates(universityId:string,file:File){const body=new FormData();body.append('file',file);return this.http.post<{added:number;updated:number}>(this.base+'/universities/'+encodeURIComponent(universityId)+'/graduate-registry',body);}
   fairs() {
     return this.http.get<Fair[]>(this.base + '/fairs');
   }
@@ -108,7 +112,8 @@ export interface MediaUploadResponse {
 }
 export interface TicketResponse {
   registrationId: string;
-  opaqueToken: string;
+  method: "physical" | "digital";
+  opaqueToken?: string;
   issuedAt: string;
 }
 export interface SkillDemandAggregate {

@@ -49,7 +49,7 @@ export class CandidateDashboard {
     return this.s
       .state()
       .fairs.filter(
-        (f) => f.universityId === this.c.universityId && new Date(f.date).getTime() >= Date.now(),
+        (f) => f.universityId === this.c.universityId && new Date(f.endsAt??f.date).getTime() >= Date.now(),
       )
       .sort((a, b) => a.date.localeCompare(b.date))[0];
   }

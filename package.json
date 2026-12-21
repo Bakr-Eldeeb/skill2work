@@ -19,7 +19,8 @@
     "test:v4": "node --import tsx --test tests/v4.test.mjs tests/media.test.mjs",
     "test:passport": "node --import tsx --test tests/passport.test.mjs",
     "preview:local": "node scripts/local-preview.mjs",
-    "test:trust": "node --import tsx --test tests/trust-workflows.test.mjs"
+    "test:trust": "node --import tsx --test tests/trust-workflows.test.mjs",
+    "test:fair": "node --import tsx --test tests/fair-access.test.ts"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || ^26.0.0"

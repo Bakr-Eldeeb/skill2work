@@ -10,7 +10,7 @@ test('parent fallback is role scoped and preserves job/fair context', () => {
     ['/candidate/jobs/j2', 'candidate', '/candidate/jobs'],
     ['/company/jobs/j1/edit', 'company', '/company/jobs'],
     ['/company/candidates/c1', 'company', '/company/talent'],
-    ['/university/fairs/f1/edit', 'university', '/university/fairs/f1'],
+    ['/admin/fairs/f1/edit', 'admin', '/admin/fairs/f1'],
     ['/university/fairs/f1', 'university', '/university/fairs'],
     ['/candidate/assessments', 'candidate', '/candidate/skills'],
     ['/candidate/jobs/j1', 'company', '/company/dashboard'],
@@ -21,7 +21,7 @@ test('Back works with meaningful history, direct deep links and no auth/cross-ro
   for (const [url, role, parent] of [
     ['/candidate/jobs/j2', 'candidate', '/candidate/jobs'],
     ['/company/jobs/j1/edit', 'company', '/company/jobs'],
-    ['/university/fairs/f1/edit', 'university', '/university/fairs/f1'],
+    ['/admin/fairs/f1/edit', 'admin', '/admin/fairs/f1'],
     ['/candidate/assessments', 'candidate', '/candidate/skills'],
   ]) {
     const a = await app(url, role);
@@ -104,18 +104,18 @@ test('talent discovery tabs retain eligibility gate and backward-compatible acti
 });
 test('fair sections keep registrations inside the fair and expose no individual assessment', async () => {
   const d = seed();
-  d.registrations.push({ id: 'rt', candidateId: 'c1', fairId: 'f1', studentId: 'ECU-TEST' });
+  d.registrations.push({ id: 'rt', candidateId: 'c1', fairId: 'f1', studentId: 'ECU-TEST',method:'physical',category:'student',officialName:'Omar Hassan' });
   const a = await app('/university/fairs/f1', 'university', { state: d });
   try {
     assert.ok(find(a, 'button', 'Overview'));
     await click(a, 'Registration Tickets', a.w.document.querySelector('.view-switch'));
     assert.match(main(a), /ECU-TEST/);
-    assert.match(main(a), /Registration ticket/);
+    assert.match(main(a), /Fair registrations/);
     assert.doesNotMatch(main(a), /Skill Passport|Strengths|Assessment results/);
     await click(a, 'Jobs', a.w.document.querySelector('.view-switch'));
     assert.match(main(a), /Frontend Developer/);
     await click(a, 'Participating companies', a.w.document.querySelector('.view-switch'));
-    assert.match(main(a), /Nile Pixel Studio/);
+    assert.match(main(a), /Valeo Egypt/);
   } finally {
     await a.close();
   }

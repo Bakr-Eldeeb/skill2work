@@ -1,5 +1,5 @@
 import type { DirectMessage } from './messaging';
-export type Role = 'candidate' | 'company' | 'university' | 'admin';
+export type Role = 'candidate' | 'company' | 'university' | 'admin' | 'staff';
 export type Status = 'Applied' | 'Shortlisted' | 'Interview' | 'Offer' | 'Hired' | 'Rejected';
 export interface User {
   id: string;
@@ -40,7 +40,7 @@ export interface CareerEntry {
   description: string;
 }
 export interface Candidate {
-  affiliation?: { studentId: string; email: string; status: "Pending" | "Verified" | "Rejected" | "Revoked"; date: string; reason?: string };
+  affiliation?: { source?: 'graduate-registry' | 'physical-id'; officialName?: string; studentId: string; email: string; status: "Pending" | "Verified" | "Rejected" | "Revoked"; date: string; reason?: string };
   shareContact?: boolean;
   id: string;
   name: string;
@@ -126,6 +126,8 @@ export interface Application {
 }
 export interface Fair {
   capacity?: number;
+  endsAt?: string;
+  eligibility?: "students" | "graduates" | "both";
   id: string;
   universityId: string;
   name: string;
@@ -139,6 +141,10 @@ export interface FairRegistration {
   candidateId: string;
   fairId: string;
   studentId: string;
+  method?: "physical" | "digital";
+  category?: "student" | "graduate";
+  officialName?: string;
+  cancelledAt?: string;
   ticketToken?: string;
   checkedInAt?: string;
 }
@@ -204,6 +210,7 @@ export interface DemoState {
   messages?: DirectMessage[];
   results: AssessmentResult[];
   attempts?: { id: string; candidateId: string; skill: string; date: string; status: "Started" | "Completed" | "Abandoned" }[];
+  graduateRegistry?: GraduateRecord[];
   studentRegistry?: { universityId:string; studentId:string; email:string }[];
   audit?: { actor: string; action: string; date: string }[];
   trackWeights: Record<string, Record<string, number>>;
@@ -211,3 +218,5 @@ export interface DemoState {
 
 export type CandidateSkill = Skill;
 export type CareerTrackWeights = Record<string, Record<string, number>>;
+
+export interface GraduateRecord { universityId:string; studentId:string; name:string; graduationYear:number; faculty:string; department:string }

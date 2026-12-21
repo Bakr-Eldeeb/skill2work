@@ -9,7 +9,7 @@
   [eyebrow]="s.user()!.name"
 >
   @if (view === 'dashboard') {
-    <a class="primary" routerLink="/university/fairs/new">+ {{ 'Create fair' | t }}</a>
+    <a class="secondary" routerLink="/university/fairs">{{ 'Career fairs' | t }}</a>
   }
 </s2w-header>
 <nav class="view-switch" [attr.aria-label]="'University workspace' | t">
@@ -58,7 +58,7 @@
   >
 </div>
 @if (view === 'registrations') {
-  <p class="notice">{{ 'Student IDs are self-reported and unverified.' | t }}</p>
+  <p class="notice">Registration records are managed by Skill2Work. Admission requires a physical identity check.</p>
   <section class="card spaced">
     <div class="table-wrap">
       <table>
@@ -66,7 +66,7 @@
           <tr>
             <th>{{ 'Name' | t }}</th>
             <th>{{ 'Student ID' | t }}</th>
-            <th>{{ 'Career fairs' | t }}</th>
+            <th>{{ 'Career fairs' | t }}</th><th>Attendance</th>
           </tr>
         </thead>
         <tbody>
@@ -74,7 +74,7 @@
             <tr>
               <td>{{ s.candidate(r.candidateId).name }}</td>
               <td>{{ r.studentId }}</td>
-              <td>{{ fairName(r.fairId) }}</td>
+              <td>{{ fairName(r.fairId) }}</td><td>{{r.cancelledAt?'Cancelled':r.checkedInAt?'Checked in':'Registered'}}</td>
             </tr>
           }
         </tbody>
@@ -83,7 +83,7 @@
     @if (!registrations.length) {
       <s2w-empty
         text="No fair registrations yet."
-        description="Students from your university will appear here after they register with a self-reported ID."
+        description="Registered participants will appear here."
         ><a class="secondary" routerLink="/university/fairs">{{ 'Manage fairs' | t }}</a></s2w-empty
       >
     }
@@ -175,8 +175,8 @@
       <s2w-empty
         text="No fairs available."
         description="Create a place for students and employers to begin a conversation."
-        ><a class="secondary" routerLink="/university/fairs/new">{{
-          'Create fair' | t
+        ><a class="secondary" routerLink="/university/fairs">{{
+          'Career fairs' | t
         }}</a></s2w-empty
       >
     }

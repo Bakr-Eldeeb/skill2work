@@ -45,7 +45,6 @@ export class LocalDemoPersistence implements DemoPersistence {
     else localStorage.removeItem('s2w.session');
   }
 }
-/** Demo storage is replaceable independently of the domain facade. Not a production API. */
 export const DEMO_PERSISTENCE = new InjectionToken<DemoPersistence>('DEMO_PERSISTENCE', {
   providedIn: 'root',
   factory: () => inject(LocalDemoPersistence),

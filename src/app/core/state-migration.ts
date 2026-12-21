@@ -1,3 +1,4 @@
+import { addFairDemo } from './fair-demo';
 import { addBakrDemo } from './bakr-demo';
 import { DemoState } from './models';
 /** Version 2: additive profile fields and ticket tokens; employer weights are discarded. */
@@ -123,12 +124,12 @@ export function migrateState(input: unknown): DemoState {
   }
   const tokens = new Set<string>();
   for (const r of d.registrations) {
-    if (!r.ticketToken || tokens.has(r.ticketToken)) r.ticketToken = crypto.randomUUID();
-    tokens.add(r.ticketToken);
+    if (r.method === "digital") { if (!r.ticketToken || tokens.has(r.ticketToken)) r.ticketToken = crypto.randomUUID(); tokens.add(r.ticketToken); }
   }
   d.attempts ??= [];
   d.audit ??= [];
-  d.registrations = d.registrations.filter(r => d.candidates.find(c => c.id === r.candidateId)?.affiliation?.status === "Verified");
+  addFairDemo(d);
+  for(const r of d.registrations)if(!r.method&&!r.cancelledAt)r.cancelledAt=new Date().toISOString();
   addBakrDemo(d);
   d.version = 2;
   return d;

@@ -1,3 +1,5 @@
+import { registerEntry, admitEntry, upsertGraduates, EntryInput, fairEnd } from './fair-access';
+import type { GraduateRecord } from './models';
 import { Injectable, computed, signal, inject } from '@angular/core';
 import {
   Application,
@@ -225,14 +227,15 @@ export class DemoRepository {
     this.commit((d) => {
       const old = d.candidates.find((c) => c.id === candidate.id)!;
       if (old.universityId !== candidate.universityId) {
+        if(old.affiliation?.source || d.registrations.some(r=>r.candidateId===candidate.id&&!r.cancelledAt)) throw Error("Contact platform support to change a linked university.");
         candidate.affiliation = undefined;
-        d.registrations = d.registrations.filter((r) => r.candidateId !== candidate.id);
         this.addNotice(
           d,
           candidate.id,
-          'University changed. Previous fair registrations were cancelled.',
+          'University changed.',
         );
       }
+      if(old.universityId===candidate.universityId)candidate.affiliation=old.affiliation;
       d.candidates[d.candidates.findIndex((c) => c.id === candidate.id)] = candidate;
       const u = d.users.find((u) => u.entityId === candidate.id);
       if (u) u.name = candidate.name;
@@ -279,7 +282,7 @@ export class DemoRepository {
         !f ||
         f.universityId !== c.universityId ||
         !f.companies.some((x) => x.jobIds.includes(jobId)) ||
-        !this.state().registrations.some((r) => r.candidateId === c.id && r.fairId === fairId)
+        !this.state().registrations.some((r) => r.candidateId === c.id && r.fairId === fairId && !r.cancelledAt)
       )
         throw Error('Register for this fair before applying.');
     }
@@ -345,11 +348,11 @@ export class DemoRepository {
     this.notify('Response saved.');
   }
   saveFair(f: Fair) {
-    if (this.user()?.role !== "university" || this.user()?.entityId !== f.universityId) throw Error("Not authorized.");
+    if (this.user()?.role !== "admin" || !this.state().universities.some(u=>u.id===f.universityId)) throw Error("Not authorized.");
     if (
-      !f.capacity || f.capacity < 1 || f.capacity < this.state().registrations.filter(r=>r.fairId===f.id).length || !f.name.trim() ||
+      !f.capacity || f.capacity < 1 || f.capacity < this.state().registrations.filter(r=>r.fairId===f.id&&!r.cancelledAt).length || !f.name.trim() ||
       !f.date ||
-      new Date(f.date).getTime() <= Date.now() ||
+      !Number.isFinite(Date.parse(f.date)) || !Number.isFinite(fairEnd(f)) || fairEnd(f) <= Date.parse(f.date) || (fairEnd(f) <= Date.now()) ||
       !f.location.trim() ||
       !f.description.trim()
     )
@@ -357,7 +360,8 @@ export class DemoRepository {
     this.commit((d) => {
       const i = d.fairs.findIndex((x) => x.id === f.id);
       if (i < 0) d.fairs.push(f);
-      else d.fairs[i] = f;
+      else {if(d.fairs[i].universityId!==f.universityId)throw Error('Cannot change the university of an existing event.');d.fairs[i] = f;}
+      if(!d.users.some(u=>u.role==='staff'&&u.entityId===f.id))d.users.push({id:this.id('staff'),role:'staff',entityId:f.id,name:f.name+' · Event Staff',email:'staff-'+f.id+'@skill2work.demo',password:'Demo123!'});
       for (const r of d.registrations.filter((r) => r.fairId === f.id))
         this.addNotice(d, r.candidateId, 'Fair updated: ' + f.name);
     });
@@ -365,6 +369,7 @@ export class DemoRepository {
   }
   joinFair(id: string, jobIds: string[]) {
     const cid = this.user()!.entityId;
+    if(this.user()?.role!=='company'||this.company(cid)?.status!=='Approved'||!this.state().fairs.some(f=>f.id===id))throw Error('Approved company required.');
     if (
       !jobIds.length ||
       jobIds.some((id) => {
@@ -380,27 +385,17 @@ export class DemoRepository {
     });
     this.notify('Fair participation saved.');
   }
-  registerFair(id: string, studentId: string) {
-    const c = this.candidate();
-    if (this.user()?.role !== 'candidate' || c.affiliation?.status !== 'Verified' || c.affiliation.studentId !== studentId.trim()) throw Error('A verified university affiliation and matching student ID are required.');
-    const f = this.state().fairs.find(f => f.id === id);
-    if (!f || (f.capacity && this.state().registrations.filter(r => r.fairId === id).length >= f.capacity)) throw Error('Fair is unavailable or full.');
-    if (this.state().fairs.find((f) => f.id === id)?.universityId !== c.universityId)
-      throw Error('This fair is limited to its university.');
-    this.commit((d) => {
-      if (d.registrations.some((r) => r.candidateId === c.id && r.fairId === id))
-        throw Error('Already registered.');
-      d.registrations.push({
-        id: this.id('r'),
-        candidateId: c.id,
-        fairId: id,
-        studentId: studentId.trim(),
-        ticketToken: crypto.randomUUID(),
-      });
-      this.log(d, 'Fair registration: ' + id);
-      this.addNotice(d, c.id, 'Fair registration confirmed. Your ticket is event-specific and single-use.');
-    });
+  registerFair(id: string, input: EntryInput) {
+    this.commit(d=>{registerEntry(d,this.user(),id,input,this.id('r'),crypto.randomUUID());this.log(d,'Fair registration: '+id);});
     this.notify('Registered for the fair.');
+  }
+  importGraduates(universityId:string,rows:GraduateRecord[]){
+    this.commit(d=>{upsertGraduates(d,this.user(),universityId,rows);this.log(d,'Graduate registry updated: '+rows.length);});
+    this.notify('Graduate registry saved.');
+  }
+  cancelRegistration(id:string){
+    if(this.user()?.role!=='admin')throw Error('Platform admin required.');
+    this.commit(d=>{const r=d.registrations.find(x=>x.id===id);if(!r||r.checkedInAt||r.cancelledAt)throw Error('Registration cannot be cancelled.');r.cancelledAt=new Date().toISOString();this.log(d,'Registration cancelled: '+id);this.addNotice(d,r.candidateId,'Fair registration cancelled.');});
   }
   approve(id: string, status: 'Approved' | 'Rejected', reason = '') {
     if (this.user()?.role !== 'admin') throw Error('Not authorized.');
@@ -448,44 +443,8 @@ export class DemoRepository {
   log(d: DemoState, action: string) {
     (d.audit ??= []).unshift({ actor: this.user()?.email ?? 'system', action, date: new Date().toISOString() });
   }
-  requestAffiliation(studentId: string, email: string) {
-    const c = this.candidate();
-    if (this.user()?.role !== 'candidate' || !c.universityId || !studentId.trim() || !/^\S+@\S+\.\S+$/.test(email)) throw Error('Enter a student ID and university email.');
-    if (c.affiliation?.status === 'Verified') throw Error('Affiliation already verified.');
-    this.commit(d => {
-      const target = d.candidates.find(x => x.id === c.id)!;
-      target.affiliation = { studentId: studentId.trim(), email: email.trim(), status:'Pending', date:new Date().toISOString() };
-      this.log(d,'University verification requested');
-      this.addNotice(d,c.universityId,'New student verification request: '+c.name);
-    });
-  }
-  importRegistry(csv:string) {
-    const u=this.user();if(u?.role!=='university')throw Error('University access required.');
-    const rows=csv.trim().split(/\r?\n/).filter(Boolean).filter((r,i)=>!(i===0 && /^studentId,email$/i.test(r.trim()))).map(row=>{const [studentId,email,...extra]=row.split(',').map(v=>v.trim());if(!studentId||!email||extra.length||!/^\S+@\S+\.\S+$/.test(email))throw Error('Each line must be studentId,email.');return {universityId:u.entityId,studentId,email:email.toLowerCase()};});
-    if(!rows.length||new Set(rows.map(r=>r.studentId)).size!==rows.length)throw Error('Enter unique student IDs.');
-    this.commit(d=>{d.studentRegistry=[...(d.studentRegistry??[]).filter(r=>r.universityId!==u.entityId),...rows];this.log(d,'Registry imported: '+rows.length+' records');});
-    this.notify('University registry saved.');
-  }
-  reviewAffiliation(id: string, status: 'Verified'|'Rejected'|'Revoked', reason: string) {
-    if (this.user()?.role !== 'university' || !reason.trim()) throw Error('University review and reason are required.');
-    this.commit(d => {
-      const c = d.candidates.find(x => x.id === id && x.universityId === this.user()?.entityId);
-      if (!c?.affiliation) throw Error('Student request not found.');
-      if(status === 'Verified' && d.candidates.some(x => x.id !== id && x.universityId === c.universityId && x.affiliation?.status === 'Verified' && x.affiliation.studentId === c.affiliation!.studentId)) throw Error('Student ID is already assigned.');
-      c.affiliation = {...c.affiliation,status,reason,date:new Date().toISOString()};
-      if(status !== 'Verified') d.registrations = d.registrations.filter(r => r.candidateId !== id);
-      this.log(d,'Affiliation '+status+' · '+id);
-      this.addNotice(d,id,'University affiliation: '+status+' · '+reason);
-    });
-  }
-  checkIn(fairId: string, payload: string) {
-    if(this.user()?.role !== 'university' || !this.state().fairs.some(f => f.id === fairId && f.universityId === this.user()?.entityId)) throw Error('Not authorized for this event.');
-    this.commit(d => {
-      const r = d.registrations.find(r => r.fairId === fairId && payload.trim() === 'skill2work:fair-ticket:'+fairId+':'+r.ticketToken);
-      if(!r || d.candidates.find(c => c.id === r.candidateId)?.affiliation?.status !== 'Verified') throw Error('Invalid ticket for this event.');
-      if(r.checkedInAt) throw Error('Ticket already used. Access denied.');
-      r.checkedInAt = new Date().toISOString(); this.log(d,'Fair check-in · '+r.id);
-    });
+  checkIn(fairId:string,method:'physical'|'digital',payload:string,name:string,confirmed:boolean){
+    this.commit(d=>{const r=admitEntry(d,this.user(),fairId,method,payload,name,confirmed);this.log(d,'Fair check-in · '+r.id);});
   }
   startAttempt(skill: string) {
     const c=this.candidate(); if(this.user()?.role !== 'candidate' || !c.skills.some(s => s.name===skill)) throw Error('Select a claimed skill.');
