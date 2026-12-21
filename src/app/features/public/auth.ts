@@ -61,7 +61,7 @@ export class Auth {
       this.r.navigateByUrl(
         u.role === 'company' && this.s.company(u.entityId).status !== 'Approved'
           ? '/account-status'
-          : '/' + u.role + (u.role === 'admin' ? '/companies' : '/dashboard'),
+          : u.email==='scan@skill2work.demo' ? '/candidate/fairs/f1' : '/' + u.role + (u.role === 'admin' ? '/companies' : '/dashboard'),
       );
     } catch (e) {
       this.error = (e as Error).message;

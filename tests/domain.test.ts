@@ -5,7 +5,7 @@ import { match, overall, eligible, recommended, jobErrors } from '../src/app/cor
 import { fixtureScore, questions } from '../src/app/core/assessment';
 test('coherent seed counts, demo accounts and simulated evidence', () => {
   const d = seed();
-  assert.equal(d.candidates.length, 51);
+  assert.equal(d.candidates.length, 52);
   assert.equal(d.companies.length, 10);
   assert.equal(d.universities.length, 3);
   const bakr = d.candidates.find((c) => c.id === 'c-bakr-demo')!;

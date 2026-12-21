@@ -1,3 +1,5 @@
+import { addOrganizationDemo } from './organization-demo';
+import { addGateDemo } from './gate-demo';
 import { addFairDemo } from './fair-demo';
 import { addBakrDemo } from './bakr-demo';
 import { DemoState } from './models';
@@ -131,6 +133,8 @@ export function migrateState(input: unknown): DemoState {
   addFairDemo(d);
   for(const r of d.registrations)if(!r.method&&!r.cancelledAt)r.cancelledAt=new Date().toISOString();
   addBakrDemo(d);
+  addGateDemo(d);
+  addOrganizationDemo(d);
   d.version = 2;
   return d;
 }

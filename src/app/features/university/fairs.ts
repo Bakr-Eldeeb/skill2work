@@ -1,3 +1,4 @@
+import { StaffScanner } from './staff-scanner';
 import type { EntryInput } from '../../core/fair-access';
 import { Preferences } from '../../core/preferences';
 import { FairTickets } from '../../shared/fair-tickets';
@@ -22,6 +23,7 @@ import { PageHeader, EmptyState, JobCard } from '../../shared/ui';
     EmptyState,
     JobCard,
     FairTickets,
+    StaffScanner,
   ],
   templateUrl: './fairs.html',
   styleUrl: './fairs.css',

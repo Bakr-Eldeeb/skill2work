@@ -15,12 +15,12 @@ test('AOT demo: campus verification and one-time entry; hiring human gate',async
  try{
  await fill(a,'Entry method','digital');await fill(a,'Category','graduate');
  await fill(a,'University ID','ECU-GRAD-001');await fill(a,'Faculty','Engineering');await fill(a,'Department','Software Engineering');await click(a,'Register');
- const reg=data(a).registrations[0];assert.ok(reg?.ticketToken);
+ const reg=data(a).registrations.find(r=>r.candidateId==='c1');assert.ok(reg?.ticketToken);
  const payload='skill2work:fair-ticket:'+reg.fairId+':'+reg.ticketToken;
  const staff=await app('/staff/dashboard','staff',{state:data(a)});
  try{
- await fill(staff,'Scan result / ticket payload',payload);await fill(staff,'Full name on original identity document','Omar Hassan');staff.w.document.querySelector('input[name=confirmed]').click();await pause();await click(staff,'Validate entry');assert.ok(data(staff).registrations[0].checkedInAt);
- await fill(staff,'Scan result / ticket payload',payload);await fill(staff,'Full name on original identity document','Omar Hassan');staff.w.document.querySelector('input[name=confirmed]').click();await pause();await click(staff,'Validate entry');assert.match(main(staff),/already used/);
+ await click(staff,'Scan QR Code');await fill(staff,'Ticket code',payload);await click(staff,'Find registration');await click(staff,'Valid');assert.ok(data(staff).registrations.find(r=>r.candidateId==='c1').checkedInAt);
+ await click(staff,'Scan QR Code');await fill(staff,'Ticket code',payload);await click(staff,'Find registration');assert.match(main(staff),/already used/);
  }finally{staff.close();}
  const co=await app('/company/applicants','company',{state:data(a)});
  try{
@@ -35,7 +35,7 @@ test('AOT demo: new candidate requires university confirmation, standardized ass
  const a=await app('/candidate/fairs/f1','candidate',{state:s});
  try{
  await fill(a,'Entry method','digital');assert.ok(a.w.document.querySelector('button.primary[disabled]'));
- await fill(a,'Entry method','physical');await fill(a,'University ID','ECU-TEST-1');await click(a,'Register');assert.equal(data(a).registrations[0].ticketToken,undefined);assert.match(main(a),/No digital ticket issued/);
+ await fill(a,'Entry method','physical');await fill(a,'University ID','ECU-TEST-1');await click(a,'Register');assert.equal(data(a).registrations.find(r=>r.candidateId==='c1').ticketToken,undefined);assert.match(main(a),/No digital ticket issued/);
  await go(a,'/candidate/assessments?skill=Angular');assert.equal(a.w.document.querySelector('select[name=difficulty]'),null);
  checked(a,a.w.document.querySelector('input[name=consent]'));await click(a,'Start assessment');assert.equal(data(a).attempts[0].status,'Started');assert.match(main(a),/Question 1/);
  a.w.confirm=()=>true;await click(a,'Cancel assessment');assert.equal(data(a).attempts[0].status,'Abandoned');
@@ -80,7 +80,7 @@ test('Platform registry upload/paste, admin cancellation, university and staff s
  await fill(admin,'Or paste CSV','name,id,graduationYear,faculty,department\nJane Smith,ECU-TEST-123,2024,Business,Marketing');await click(admin,'Import records');assert.ok(data(admin).graduateRegistry.some(r=>r.studentId==='ECU-TEST-123'));
  await go(admin,'/admin/fairs/f1?tab=registrations');assert.match(main(admin),/Fair registrations/);state=data(admin);
  }finally{admin.close();}
- const a=await app('/candidate/fairs/f1','candidate',{state});try{await fill(a,'Entry method','digital');await fill(a,'Category','graduate');await fill(a,'University ID','ECU-GRAD-001');await fill(a,'Faculty','Engineering');await fill(a,'Department','Software Engineering');await click(a,'Register');state=data(a);assert.ok(state.registrations[0].ticketToken);}finally{a.close();}
- const cancel=await app('/admin/fairs/f1?tab=registrations','admin',{state});try{await click(cancel,'Cancel registration');state=data(cancel);assert.ok(state.registrations[0].cancelledAt);}finally{cancel.close();}
- const staff=await app('/staff/dashboard','staff',{state});try{await fill(staff,'Scan result / ticket payload','skill2work:fair-ticket:f1:'+state.registrations[0].ticketToken);await fill(staff,'Full name on original identity document','Omar Hassan');staff.w.document.querySelector('input[name=confirmed]').click();await pause();await click(staff,'Validate entry');assert.match(main(staff),/cancelled registration/);await go(staff,'/admin/verification');assert.equal(staff.w.location.pathname,'/staff/dashboard');}finally{staff.close();}
+ const a=await app('/candidate/fairs/f1','candidate',{state});try{await fill(a,'Entry method','digital');await fill(a,'Category','graduate');await fill(a,'University ID','ECU-GRAD-001');await fill(a,'Faculty','Engineering');await fill(a,'Department','Software Engineering');await click(a,'Register');state=data(a);assert.ok(state.registrations.find(r=>r.candidateId==='c1').ticketToken);}finally{a.close();}
+ const cancel=await app('/admin/fairs/f1?tab=registrations','admin',{state});try{await click(cancel,'Cancel registration',Array.from(cancel.w.document.querySelectorAll('tr')).find(tr=>tr.textContent.includes('Omar Hassan')));state=data(cancel);assert.ok(state.registrations.find(r=>r.candidateId==='c1').cancelledAt);}finally{cancel.close();}
+ const staff=await app('/staff/dashboard','staff',{state});try{await click(staff,'Scan QR Code');await fill(staff,'Ticket code','skill2work:fair-ticket:f1:'+state.registrations.find(r=>r.candidateId==='c1').ticketToken);await click(staff,'Find registration');assert.match(main(staff),/cancelled registration/);await go(staff,'/admin/verification');assert.equal(staff.w.location.pathname,'/staff/dashboard');}finally{staff.close();}
 });

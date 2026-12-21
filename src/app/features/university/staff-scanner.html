@@ -1,0 +1,32 @@
+<section class="gate" aria-label="Event check-in">
+ <div class="gate-heading"><p class="eyebrow">{{fair.name}}</p><h1>{{l('Check-in','تسجيل الدخول')}}</h1></div>
+ @if(result; as r){
+  <article class="card identity-card">
+   <span class="gate-ready">{{l('Ready for check-in','جاهز للدخول')}}</span>
+   <s2w-profile-media class="passport-portrait" [value]="r.candidate.photo || ''" [alt]="r.candidate.name" [initials]="true" />
+   <h2>{{r.registration.officialName || r.candidate.name}}</h2>
+   <p>{{l('Graduation year','سنة التخرج')}}: {{r.graduationYear || '—'}}</p>
+   <p class="muted">{{l('Match the person and original ID before approving.','طابق الشخص وإثبات الهوية الأصلي قبل الموافقة.')}}</p>
+   <button type="button" class="gate-valid" (click)="valid()">✓ {{l('Valid','صالح')}}</button>
+   <button type="button" class="quiet" (click)="reset()">{{l('Cancel','إلغاء')}}</button>
+  </article>
+ } @else {
+  @if(scanning){
+   <div class="camera-box"><video #camera autoplay muted playsinline></video><div class="camera-target"></div></div>
+   <p class="muted">{{l('Point the camera at the ticket QR code.','وجّه الكاميرا نحو كود التذكرة.')}}</p>
+   <button class="secondary" (click)="reset()">{{l('Close camera','إغلاق الكاميرا')}}</button>
+  } @else {
+   @if(success){<p class="gate-message good" role="status">✓ {{success}}</p>}
+   @if(error){<p class="gate-message bad" role="alert">{{error}}</p>}
+   <button class="gate-scan primary" (click)="start()"><span aria-hidden="true">▦</span>{{l('Scan QR Code','امسح QR Code')}}</button>
+   <label class="gate-fallback">{{l('Scan QR image','اختيار صورة QR')}}<input type="file" accept="image/*" (change)="scanImage($event)"></label>
+   <button class="quiet" (click)="physical()">{{l('Physical university ID','الكارنيه الجامعي')}}</button>
+   @if(manual){
+    <form class="card manual" (ngSubmit)="inspect(payload)">
+     <label>{{mode==='physical'?l('University ID','الرقم الجامعي'):l('Ticket code','كود التذكرة')}}<input name="payload" [(ngModel)]="payload" required></label>
+     <button class="secondary">{{l('Find registration','بحث')}}</button>
+    </form>
+   }
+  }
+ }
+</section>

@@ -17,6 +17,7 @@ export class University {
   route = inject(ActivatedRoute);
   view = this.route.snapshot.data['view'] ?? 'dashboard';
   filter = '';
+  get institution(){return this.s.state().universities.find(u=>u.id===this.s.user()?.entityId);}
   get fairs() {
     return this.s.state().fairs.filter((f) => f.universityId === this.s.user()?.entityId);
   }

@@ -1,3 +1,9 @@
+@if(role==='staff'){
+ <div class="gate-shell">
+  <header class="gate-top"><img src="assets/skill2work-mark.svg" alt="Skill2Work" width="40" height="40"><div><button class="quiet" (click)="p.toggleLanguage()">{{p.language()==='en'?'عربي':'English'}}</button><button class="quiet" (click)="logout()">{{'Sign out'|t}}</button></div></header>
+  <main id="content" tabindex="-1">@if(allowed){<router-outlet />}</main>
+ </div>
+} @else {
 <a class="skip-link" href="#content" (click)="focusContent($event)">{{ 'Skip to content' | t }}</a>
 <aside class="sidebar">
   <a class="rail-brand" routerLink="/" aria-label="Skill2Work"><img src="assets/skill2work-mark.svg" alt="" width="38" height="38"/></a>
@@ -93,4 +99,6 @@
     }
     <button class="quiet" (click)="logout()">{{ 'Sign out' | t }}</button>
   </div>
+}
+
 }

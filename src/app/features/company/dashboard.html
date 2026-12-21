@@ -1,6 +1,7 @@
 <s2w-header title="Recruit with clear evidence." [eyebrow]="company.name" subtitle="Company"
   ><a class="primary" routerLink="/company/jobs/new">+ {{ 'Create job' | t }}</a></s2w-header
 >
+<a class="card organization-summary" routerLink="/company/profile">@if(company.logo){<img [src]="company.logo" [alt]="company.name"/>}<div><strong>{{company.name}}</strong><p>{{company.industry}} · {{company.location}}</p></div><span>↗</span></a>
 <div class="summary-ribbon">
   <span
     ><strong>{{ published.length }}</strong

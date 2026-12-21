@@ -12,6 +12,7 @@
     <a class="secondary" routerLink="/university/fairs">{{ 'Career fairs' | t }}</a>
   }
 </s2w-header>
+@if(view==='dashboard' && institution; as u){<a class="card organization-summary" routerLink="/university/profile">@if(u.logo){<img [src]="u.logo" [alt]="u.name" />}<div><strong>{{u.name}}</strong><p>{{u.location}} · {{u.campuses}}</p></div><span>↗</span></a>}
 <nav class="view-switch" [attr.aria-label]="'University workspace' | t">
   <a
     routerLink="/university/dashboard"

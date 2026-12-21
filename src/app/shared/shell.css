@@ -447,3 +447,5 @@ html[dir='rtl'] .back-arrow {
 .sidebar :focus-visible{outline:2px solid white;outline-offset:2px}
 }
 @media(max-width:700px){.mobile-nav{background:#153345ed;backdrop-filter:blur(18px);border-radius:20px 20px 0 0}.mobile-nav a,.mobile-nav button{color:#e5f5fa}.mobile-nav a.active{color:#83f5e4}}
+
+.gate-shell{min-height:100dvh;background:var(--bg);padding:0 20px}.gate-top{max-width:560px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:18px 0}.gate-top>div{display:flex;gap:5px}.gate-shell main{width:100%;max-width:560px;margin:auto;padding:0}.gate-top button{min-height:44px}

@@ -50,18 +50,23 @@ export function registerEntry(d:DemoState,u:User|undefined,fairId:string,input:E
  }
  d.registrations.push({id,candidateId:c.id,fairId,studentId:sid,officialName,category:input.category,method:input.method,...(input.method==='digital'?{ticketToken:token}:{})});
 }
-export function admitEntry(d:DemoState,u:User|undefined,fairId:string,method:'physical'|'digital',value:string,observedName:string,confirmed:boolean,now=Date.now()){
+export function previewEntry(d:DemoState,u:User|undefined,fairId:string,method:'physical'|'digital',value:string,now=Date.now()){
  const f=d.fairs.find(f=>f.id===fairId);
  if(u?.role!=='staff'||u.entityId!==fairId||!f)throw Error('Not authorized for this event.');
  if(now<Date.parse(f.date)||now>=fairEnd(f))throw Error('Check-in is only available during the event.');
  const r=d.registrations.find(r=>r.fairId===fairId&&r.method===method&&(method==='digital'?!!r.ticketToken&&value.trim()==='skill2work:fair-ticket:'+fairId+':'+r.ticketToken:canonicalId(r.studentId)===canonicalId(value))&&!r.cancelledAt);
  if(!r)throw Error('Invalid or cancelled registration for this event.');
  if(r.checkedInAt||d.registrations.some(x=>x.fairId===fairId&&canonicalId(x.studentId)===canonicalId(r.studentId)&&x.checkedInAt))throw Error('Ticket or ID already used. Access denied.');
- if(!confirmed||!similarName(r.officialName??'',observedName))throw Error('Confirm the original identity document and match the full name.');
  const c=d.candidates.find(c=>c.id===r.candidateId);
  if(!c||c.universityId!==f.universityId)throw Error('Invalid affiliation.');
  if(method==='digital'&&(c.affiliation?.source!=='graduate-registry'||c.affiliation.status!=='Verified'||canonicalId(c.affiliation.studentId)!==canonicalId(r.studentId)))throw Error('Invalid affiliation.');
  assertUniqueIdentity(d,c.id,f.universityId,r.studentId);
+ const graduate=d.graduateRegistry?.find(g=>g.universityId===f.universityId&&canonicalId(g.studentId)===canonicalId(r.studentId));
+ return {registration:r,candidate:c,graduationYear:graduate?.graduationYear};
+}
+export function admitEntry(d:DemoState,u:User|undefined,fairId:string,method:'physical'|'digital',value:string,observedName:string,confirmed:boolean,now=Date.now()){
+ const {registration:r,candidate:c}=previewEntry(d,u,fairId,method,value,now);
+ if(!confirmed||!similarName(r.officialName??'',observedName))throw Error('Confirm the original identity document and match the full name.');
  if(method==='physical'&&c.affiliation?.source!=='graduate-registry')c.affiliation={studentId:r.studentId,email:'',status:'Verified',source:'physical-id',officialName:r.officialName,date:new Date(now).toISOString(),reason:'Physical card confirmed by event staff.'};
  r.checkedInAt=new Date(now).toISOString();
  return r;

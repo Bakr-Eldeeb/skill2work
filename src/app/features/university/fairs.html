@@ -1,5 +1,5 @@
 @if (staff) {
-  @if(fair; as f){<s2w-header [title]="f.name" [subtitle]="l('Assigned event · check-in only','الفعالية المخصصة · تسجيل الدخول فقط')" /><s2w-fair-tickets [fair]="f" />} @else {<s2w-empty text="No assigned event." />}
+  @if(fair; as f){<s2w-staff-scanner [fair]="f" />} @else {<s2w-empty text="No assigned event." />}
 } @else if (editing) {
   <s2w-header [title]="id ? 'Edit fair' : 'Create fair'" />
   <form class="card editor" [formGroup]="form" (ngSubmit)="save()">
@@ -136,9 +136,7 @@
       <div class="fair-company-grid">
         @for (co of f.companies; track co.companyId) {
           <div class="fair-company">
-            <span class="company-monogram" aria-hidden="true">{{
-              s.company(co.companyId).name.slice(0, 1)
-            }}</span>
+            <span class="company-monogram" aria-hidden="true">@if(s.company(co.companyId).logo){<img [src]="s.company(co.companyId).logo" alt="" />}@else { {{s.company(co.companyId).name.slice(0,1)}} }</span>
             <div>
               <strong>{{ s.company(co.companyId).name }}</strong>
               <p class="muted">{{ s.company(co.companyId).location }}</p>
