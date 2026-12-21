@@ -10,6 +10,6 @@ All accounts use password **Demo123!**. See FINAL-REVIEW.md for the complete wal
 |ECU|university@skill2work.demo|
 |Platform Admin|admin@skill2work.demo|
 |Event Staff|staff@skill2work.demo|
-|Graduate test account|candidate@skill2work.demo|
+|Mariam Adel · graduate test account|scan@skill2work.demo|
 
-Mobile scanner: use scan@skill2work.demo (same password) to open the pre-issued illustrative Mariam Adel ticket on a laptop; staff@skill2work.demo on the phone scans it. Confirm identity before pressing Valid. This fixed test ticket is present independently on both devices; check-in, newly issued tickets and cancellations remain browser-local until the backend is connected. The twenty generated registry rows are fictional.
+Mobile scanner: use scan@skill2work.demo (same password), select graduate without card, enter Mariam Adel / 122300015 / 2025 / Engineering / Software Engineering. The QR is issued only after successful form validation. On a separate phone use staff@skill2work.demo to scan this one fictional presentation ticket. Independent device state is simulated for this fixture only; secure issuance, cancellation and cross-device single-use enforcement require the backend. The twenty generated registry rows are fictional.

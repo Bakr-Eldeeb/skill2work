@@ -95,7 +95,7 @@
           {{ (signing ? 'Create account' : 'Sign in') | t }} ↗
         </button>
       </form>
-      @if(!signing){<details class="demo-picker"><summary>Try a demo account</summary><div class="demo-choices"><button type="button" class="secondary" (click)="demo('bakr')">Bakr Eldeeb</button>@for(account of [{id:"candidate",name:"Candidate · Omar Hassan"},{id:"scan",name:"QR test · Mariam Adel"},{id:"company",name:"Valeo Egypt"},{id:"company2",name:"Vodafone Egypt"},{id:"company3",name:"IBM Egypt"},{id:"company4",name:"Microsoft Egypt"},{id:"university",name:"ECU"},{id:"admin",name:"Platform Admin"},{id:"staff",name:"ECU Event Staff"}];track account.id){<button type="button" class="secondary" (click)="demo(account.id)">{{account.name}}</button>}</div><small>Mock data only. No real authentication provider.</small></details>}
+      @if(!signing){<details class="demo-picker"><summary>Try a demo account</summary><div class="demo-choices"><button type="button" class="secondary" (click)="demo('bakr')">Bakr Eldeeb</button>@for(account of [{id:"scan",name:"Candidate · Mariam Adel"},{id:"company",name:"Valeo Egypt"},{id:"company2",name:"Vodafone Egypt"},{id:"company3",name:"IBM Egypt"},{id:"company4",name:"Microsoft Egypt"},{id:"university",name:"ECU"},{id:"admin",name:"Platform Admin"},{id:"staff",name:"ECU Event Staff"}];track account.id){<button type="button" class="secondary" (click)="demo(account.id)">{{account.name}}</button>}</div><small>Mock data only. No real authentication provider.</small></details>}
       <div class="auth-links">
         @if (signing) {
           <a routerLink="/sign-in">{{ 'Sign in' | t }}</a>

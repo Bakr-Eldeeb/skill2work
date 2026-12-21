@@ -84,3 +84,15 @@ test('Platform registry upload/paste, admin cancellation, university and staff s
  const cancel=await app('/admin/fairs/f1?tab=registrations','admin',{state});try{await click(cancel,'Cancel registration',Array.from(cancel.w.document.querySelectorAll('tr')).find(tr=>tr.textContent.includes('Omar Hassan')));state=data(cancel);assert.ok(state.registrations.find(r=>r.candidateId==='c1').cancelledAt);}finally{cancel.close();}
  const staff=await app('/staff/dashboard','staff',{state});try{await click(staff,'Scan QR Code');await fill(staff,'Ticket code','skill2work:fair-ticket:f1:'+state.registrations.find(r=>r.candidateId==='c1').ticketToken);await click(staff,'Find registration');assert.match(main(staff),/cancelled registration/);await go(staff,'/admin/verification');assert.equal(staff.w.location.pathname,'/staff/dashboard');}finally{staff.close();}
 });
+
+test('Mariam opens an empty graduate verification form and only obtains QR after correct submission',async()=>{
+ const a=await app('/candidate/fairs/f1','scan');
+ try{
+ assert.doesNotMatch(main(a),/One entry only/);
+ await fill(a,'Entry method','digital');await fill(a,'Category','graduate');
+ await fill(a,'Full name (as on university record)','Mariam Adel');await fill(a,'University ID','122300015');await fill(a,'Graduation year','2024');await fill(a,'Faculty','Engineering');await fill(a,'Department','Software Engineering');await click(a,'Register');assert.match(main(a),/No matching graduate record/);
+ assert.equal(data(a).registrations.length,0);
+ await fill(a,'Graduation year','2025');await click(a,'Register');assert.ok(data(a).registrations.find(r=>r.candidateId==='c-mobile-scan-fixture')?.ticketToken);
+ assert.match(main(a),/One entry only/);
+ }finally{a.close();}
+});

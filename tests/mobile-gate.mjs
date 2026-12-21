@@ -7,8 +7,10 @@ const phone=await browser.newPage({viewport:{width:390,height:844},isMobile:true
 const errors=[];for(const p of [desktop,phone])p.on('pageerror',e=>errors.push(e.message));
 async function demo(page,name){await page.goto(base+'/sign-in');await page.getByText('Try a demo account',{exact:true}).click();await page.getByRole('button',{name,exact:true}).click();}
 try{
- await demo(desktop,'QR test · Mariam Adel');await desktop.getByAltText('Registration ticket QR code').waitFor();
- const payload=await desktop.getByLabel('Ticket payload').inputValue();assert.match(payload,/c50f99f7/);
+ await demo(desktop,'Candidate · Mariam Adel');
+ assert.equal(await desktop.getByAltText('Registration ticket QR code').count(),0);
+ await desktop.selectOption('select[name=method]','digital');await desktop.selectOption('select[name=category]','graduate');await desktop.fill('input[name=name]','Mariam Adel');await desktop.fill('input[name=studentId]','122300015');await desktop.fill('input[name=year]','2024');await desktop.fill('input[name=faculty]','Engineering');await desktop.fill('input[name=department]','Software Engineering');await desktop.getByRole('button',{name:'Register',exact:true}).click();await desktop.getByText(/No matching graduate record/).waitFor();await desktop.fill('input[name=year]','2025');await desktop.getByRole('button',{name:'Register',exact:true}).click();await desktop.getByAltText('Registration ticket QR code').waitFor();
+ const payload=await desktop.getByLabel('Ticket payload').inputValue();assert.match(payload,/d96f7c1b/);
  await demo(phone,'ECU Event Staff');await phone.getByRole('button',{name:'Scan QR Code'}).waitFor();
  assert.equal(await phone.locator('table').count(),0);assert.equal(await phone.locator('.sidebar').count(),0);
  if(process.env.QR_VIDEO){await phone.getByRole('button',{name:'Scan QR Code'}).click();await phone.getByRole('heading',{name:'Mariam Adel'}).waitFor({timeout:15000});}
@@ -16,7 +18,5 @@ try{
  assert.ok(await phone.getByText('Graduation year: 2025').isVisible());await phone.getByRole('button',{name:'Valid',exact:false}).click();await phone.getByRole('status').filter({hasText:'Entry recorded.'}).waitFor();
  await phone.locator('input[type=file]').setInputFiles(process.env.QR_IMAGE||'/tmp/s2w-qr.png');await phone.getByRole('alert').filter({hasText:'already used'}).waitFor();
  await phone.screenshot({path:'/tmp/s2w-mobile-staff.png'});
- await demo(desktop,'Candidate · Omar Hassan');await desktop.goto(base+'/candidate/fairs/f1');
- await desktop.selectOption('select[name=method]','digital');await desktop.selectOption('select[name=category]','graduate');await desktop.fill('input[name=studentId]','122300014');await desktop.fill('input[name=faculty]','Engineering');await desktop.fill('input[name=department]','Software Engineering');await desktop.getByRole('button',{name:'Register',exact:true}).click();await desktop.getByAltText('Registration ticket QR code').waitFor();
- assert.deepEqual(errors,[]);console.log('PASS: independent browser QR fixture, camera/image decoder, mobile check-in, replay denial, first registry row verification.');
+ assert.deepEqual(errors,[]);console.log('PASS: independent browser QR fixture, camera/image decoder, mobile check-in, replay denial, graduate form verification.');
 }finally{await browser.close();}

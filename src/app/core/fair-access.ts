@@ -1,6 +1,7 @@
-import { DemoState, Fair, GraduateRecord, User } from './models';
-export type GraduateInput = Omit<GraduateRecord,'universityId'>;
-export type EntryInput = {method:'physical'|'digital'; category:'student'|'graduate'; studentId:string; name:string; graduationYear:number; faculty:string; department:string};
+import { scanCandidateId, scanFixtureId, scanFixtureToken, scanGraduate } from './gate-demo';
+import { Candidate, DemoState, Fair, FairRegistration, GraduateRecord, User } from './models';
+export type GraduateInput = Omit<GraduateRecord,'universityId'|'graduationYear'>&{graduationYear:number|null};
+export type EntryInput = {method:'physical'|'digital'; category:'student'|'graduate'; studentId:string; name:string; graduationYear:number|null; faculty:string; department:string};
 export const normalized = (s:string)=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export const canonicalId = (s:string)=>s.trim().toUpperCase();
 export function similarName(a:string,b:string){
@@ -46,16 +47,27 @@ export function registerEntry(d:DemoState,u:User|undefined,fairId:string,input:E
   const r=matchGraduate(d,f.universityId,input);
   if(!r)throw Error('No matching graduate record. Contact your university outside the platform.');
   officialName=r.name;
+  if(c.id===scanCandidateId&&f.id==='f1'&&sid===scanGraduate.studentId){id=scanFixtureId;token=scanFixtureToken;}
   c.affiliation={studentId:sid,email:'',status:'Verified',source:'graduate-registry',officialName,date:new Date(now).toISOString(),reason:'Graduate registry matched; identity checked at the gate.'};
  }
  d.registrations.push({id,candidateId:c.id,fairId,studentId:sid,officialName,category:input.category,method:input.method,...(input.method==='digital'?{ticketToken:token}:{})});
 }
-export function previewEntry(d:DemoState,u:User|undefined,fairId:string,method:'physical'|'digital',value:string,now=Date.now()){
+// Only the named fictional presentation fixture can be reconstructed on an independent demo browser.
+// This is not proof of issuance; production tickets require a shared authenticated backend.
+function materializeScanFixture(d:DemoState,fairId:string,method:'physical'|'digital',value:string,now:number){
+ if(fairId!=='f1'||method!=='digital'||value.trim()!=='skill2work:fair-ticket:f1:'+scanFixtureToken)return false;
+ if(d.registrations.some(r=>r.fairId===fairId&&(r.candidateId===scanCandidateId||r.ticketToken===scanFixtureToken)))return false;
+ const account=d.users.find(u=>u.role==='candidate'&&u.entityId===scanCandidateId&&u.email==='scan@skill2work.demo');
+ if(!account)return false;
+ registerEntry(d,account,fairId,{...scanGraduate,method:'digital',category:'graduate'},scanFixtureId,scanFixtureToken,now);
+ return true;
+}
+export function previewEntry(d:DemoState,u:User|undefined,fairId:string,method:'physical'|'digital',value:string,now=Date.now()):{registration:FairRegistration;candidate:Candidate;graduationYear:number|undefined}{
  const f=d.fairs.find(f=>f.id===fairId);
  if(u?.role!=='staff'||u.entityId!==fairId||!f)throw Error('Not authorized for this event.');
  if(now<Date.parse(f.date)||now>=fairEnd(f))throw Error('Check-in is only available during the event.');
  const r=d.registrations.find(r=>r.fairId===fairId&&r.method===method&&(method==='digital'?!!r.ticketToken&&value.trim()==='skill2work:fair-ticket:'+fairId+':'+r.ticketToken:canonicalId(r.studentId)===canonicalId(value))&&!r.cancelledAt);
- if(!r)throw Error('Invalid or cancelled registration for this event.');
+ if(!r){const copy=structuredClone(d);if(materializeScanFixture(copy,fairId,method,value,now))return previewEntry(copy,u,fairId,method,value,now);throw Error('Invalid or cancelled registration for this event.');}
  if(r.checkedInAt||d.registrations.some(x=>x.fairId===fairId&&canonicalId(x.studentId)===canonicalId(r.studentId)&&x.checkedInAt))throw Error('Ticket or ID already used. Access denied.');
  const c=d.candidates.find(c=>c.id===r.candidateId);
  if(!c||c.universityId!==f.universityId)throw Error('Invalid affiliation.');
@@ -65,8 +77,10 @@ export function previewEntry(d:DemoState,u:User|undefined,fairId:string,method:'
  return {registration:r,candidate:c,graduationYear:graduate?.graduationYear};
 }
 export function admitEntry(d:DemoState,u:User|undefined,fairId:string,method:'physical'|'digital',value:string,observedName:string,confirmed:boolean,now=Date.now()){
+ const preview=previewEntry(d,u,fairId,method,value,now);
+ if(!confirmed||!similarName(preview.registration.officialName??'',observedName))throw Error('Confirm the original identity document and match the full name.');
+ if(!d.registrations.some(r=>r.id===preview.registration.id))materializeScanFixture(d,fairId,method,value,now);
  const {registration:r,candidate:c}=previewEntry(d,u,fairId,method,value,now);
- if(!confirmed||!similarName(r.officialName??'',observedName))throw Error('Confirm the original identity document and match the full name.');
  if(method==='physical'&&c.affiliation?.source!=='graduate-registry')c.affiliation={studentId:r.studentId,email:'',status:'Verified',source:'physical-id',officialName:r.officialName,date:new Date(now).toISOString(),reason:'Physical card confirmed by event staff.'};
  r.checkedInAt=new Date(now).toISOString();
  return r;

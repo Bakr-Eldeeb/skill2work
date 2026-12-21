@@ -37,7 +37,7 @@ export class Fairs {
   role = this.s.user()!.role;
   editing = !!this.route.snapshot.data['editor'];
   p=inject(Preferences);
-  entry:EntryInput={method:'physical',category:'student',studentId:'',name:this.s.candidate()?.name??'',graduationYear:2025,faculty:'',department:''};
+  entry:EntryInput={method:'physical',category:'student',studentId:'',name:this.s.user()?.email==='scan@skill2work.demo'?'':this.s.candidate()?.name??'',graduationYear:this.s.user()?.email==='scan@skill2work.demo'?null:2025,faculty:'',department:''};
   l(en:string,ar:string){return this.p.language()==='ar'?ar:en;}
   get manager(){return this.role==='admin';}
   get staff(){return this.role==='staff';}
